@@ -3,6 +3,8 @@ import { services, faqs, guides } from "@/lib/content";
 import { Icon } from "./icons";
 import { ApplianceArt } from "./appliance-art";
 import { BookButton } from "./booking-provider";
+import { serviceContent } from "@/lib/service-content";
+import { site, fullLocationLabel } from "@/lib/site";
 export function ServiceGrid() {
   return (
     <div className="service-grid">
@@ -20,7 +22,7 @@ export function ServiceGrid() {
             </span>
           </div>
           <div className="service-card-copy">
-            <h3>{s.name}</h3>
+            <h3>{serviceContent[s.slug].linkLabel}</h3>
             <p>{s.short}</p>
           </div>
         </Link>
@@ -174,6 +176,43 @@ export function CareCTA() {
           </div>
           <BookButton className="button button-soft">
             Book a service <Icon name="diagonal" size={20} />
+          </BookButton>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function ServiceAreaSection() {
+  return (
+    <section className="section local-section">
+      <div className="container local-panel">
+        <div>
+          <p className="eyebrow">
+            <Icon name="pin" size={16} /> CARE, CLOSER TO HOME
+          </p>
+          <h2>Appliance service in {site.city}.</h2>
+          <p>
+            Smart Care serves homes in {fullLocationLabel}. Share your locality,
+            appliance model and the problem you’re noticing so we can confirm
+            the service options and visit availability.
+          </p>
+          <Link href="/service-areas" className="text-link">
+            Check our service area <Icon name="arrow" size={17} />
+          </Link>
+        </div>
+        <div className="local-details">
+          <span className="step-icon">
+            <Icon name="home" size={28} />
+          </span>
+          <h3>Good care starts with a few details.</h3>
+          <p>
+            Tell us your area and a nearby landmark when you request a visit.
+            We’ll confirm the timing and any inspection or travel charges before
+            booking.
+          </p>
+          <BookButton>
+            Request a service <Icon name="diagonal" size={18} />
           </BookButton>
         </div>
       </div>

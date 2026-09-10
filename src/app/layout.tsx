@@ -1,11 +1,21 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource-variable/manrope";
+import localFont from "next/font/local";
 import "./globals.css";
 import { site, contactDetails } from "@/lib/site";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { BookingProvider } from "@/components/booking-provider";
 import { Icon } from "@/components/icons";
+import { JsonLd } from "@/components/json-ld";
+import { businessSchema, websiteSchema } from "@/lib/seo";
+
+const manrope = localFont({
+  src: "../../node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2",
+  variable: "--font-manrope",
+  display: "swap",
+  weight: "200 800",
+  adjustFontFallback: "Arial",
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -15,7 +25,21 @@ export const metadata: Metadata = {
   },
   description: site.description,
   applicationName: "Smart Care",
-  robots: { index: site.indexable, follow: site.indexable },
+  robots: {
+    index: site.indexable,
+    follow: site.indexable,
+    ...(site.indexable
+      ? {
+          googleBot: {
+            index: true,
+            follow: true,
+            "max-image-preview": "large" as const,
+            "max-snippet": -1,
+            "max-video-preview": -1,
+          },
+        }
+      : {}),
+  },
   ...(process.env.GOOGLE_SITE_VERIFICATION
     ? { verification: { google: process.env.GOOGLE_SITE_VERIFICATION } }
     : {}),
@@ -30,8 +54,10 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
+    <html lang="en-IN" className={manrope.variable}>
       <body>
+        <JsonLd data={businessSchema()} />
+        <JsonLd data={websiteSchema()} />
         <a className="skip-link" href="#main">
           Skip to content
         </a>

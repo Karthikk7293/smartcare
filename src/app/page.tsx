@@ -7,17 +7,17 @@ import {
   FaqSection,
   HowItWorks,
   ServiceGrid,
+  ServiceAreaSection,
 } from "@/components/sections";
 import { Icon } from "@/components/icons";
 import { InstagramFeed } from "@/components/instagram-feed";
-import { JsonLd } from "@/components/json-ld";
 import { getInstagramFeed } from "@/lib/instagram";
-import { businessSchema, pageMetadata } from "@/lib/seo";
-import { site } from "@/lib/site";
+import { pageMetadata } from "@/lib/seo";
+import { site, locationLabel } from "@/lib/site";
 
 export const revalidate = 900;
 export const metadata = pageMetadata(
-  `Home Appliance Repair & Service${site.city ? ` in ${site.city}` : ""}`,
+  `Appliance Repair in ${locationLabel}`,
   site.description,
   "/",
 );
@@ -26,7 +26,6 @@ export default async function Home() {
   const feed = await getInstagramFeed();
   return (
     <>
-      <JsonLd data={businessSchema()} />
       <section className="hero">
         <div className="container hero-grid">
           <div className="hero-copy">
@@ -56,11 +55,9 @@ export default async function Home() {
               </span>
             </h1>
             <p className="hero-description">
-              Life runs better when your appliances do.
-              <br className="desktop-only" /> Thoughtful repairs, reliable
-              service, and a little
-              <br className="desktop-only" /> peace of mind — right at your
-              doorstep.
+              Home appliance repair and service in {locationLabel}. From a
+              washing machine that won’t spin to an AC that won’t cool, we help
+              get your everyday back on track.
             </p>
             <div className="hero-actions">
               <BookButton>
@@ -154,7 +151,7 @@ export default async function Home() {
           <div className="section-heading heading-row">
             <div>
               <p className="eyebrow">ONE HOME. SO MANY WAYS TO CARE.</p>
-              <h2>Whatever needs a little help.</h2>
+              <h2>Appliance repair, with a little more care.</h2>
               <p>From the first load of laundry to the last cup of the day.</p>
             </div>
             <Link className="text-link" href="/services">
@@ -223,6 +220,7 @@ export default async function Home() {
         </div>
       </section>
       <HowItWorks />
+      <ServiceAreaSection />
       <section className="section instagram-section" id="our-work">
         <div className="container">
           <div className="section-heading heading-row">

@@ -11,7 +11,7 @@ export default function GuidesPage() {
       <section className="page-intro container">
         <p className="eyebrow">THE CARE COLLECTION</p>
         <h1>
-          Small habits.
+          Appliance care guides.
           <br />
           Happier appliances.
         </h1>

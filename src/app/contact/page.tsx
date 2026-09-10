@@ -1,11 +1,17 @@
+import Link from "next/link";
 import { BookButton } from "@/components/booking-provider";
 import { Icon } from "@/components/icons";
 import { FaqSection } from "@/components/sections";
-import { site, instagramUrl } from "@/lib/site";
+import {
+  site,
+  instagramUrl,
+  fullLocationLabel,
+  locationLabel,
+} from "@/lib/site";
 import { pageMetadata } from "@/lib/seo";
 export const metadata = pageMetadata(
-  "Contact & Book a Service",
-  `Get in touch with Smart Care${site.city ? ` in ${site.city}` : ""}. Request an appliance repair, ask about service availability or discuss your appliance issue.`,
+  `Contact Smart Care in ${site.city}`,
+  `Contact Smart Care in ${locationLabel}. Request an appliance repair, check service availability and share your appliance model and fault details.`,
   "/contact",
 );
 export default function ContactPage() {
@@ -20,7 +26,7 @@ export default function ContactPage() {
           working again.
         </h1>
         <p>
-          Something not quite right at home?
+          Appliance repair enquiries in {fullLocationLabel}.
           <br />
           Tell us what’s happening. We’re here to help.
         </p>
@@ -120,6 +126,9 @@ export default function ContactPage() {
                 ? `Serving ${site.areas.join(", ")}.`
                 : "Share your area when you request a service. We’ll confirm doorstep service availability."}
             </p>
+            <Link href="/service-areas" className="text-link">
+              Check service coverage <Icon name="arrow" size={17} />
+            </Link>
             {site.street && (
               <p>
                 {[site.street, site.city, site.region, site.postalCode]
@@ -141,6 +150,16 @@ export default function ContactPage() {
                 rel="noreferrer"
               >
                 Find us on the map <Icon name="diagonal" size={17} />
+              </a>
+            )}
+            {site.googleProfile && (
+              <a
+                className="text-link"
+                href={site.googleProfile}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Smart Care on Google <Icon name="diagonal" size={17} />
               </a>
             )}
           </div>

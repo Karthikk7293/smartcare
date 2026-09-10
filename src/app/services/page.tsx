@@ -5,9 +5,10 @@ import {
   CareCTA,
 } from "@/components/sections";
 import { pageMetadata } from "@/lib/seo";
+import { site, locationLabel } from "@/lib/site";
 export const metadata = pageMetadata(
-  "Our Appliance Services",
-  "Explore washing machine, refrigerator, AC, television, microwave and water purifier repair and service with Smart Care.",
+  `Home Appliance Services in ${site.city}`,
+  `Explore washing machine, refrigerator, AC, TV, microwave and water purifier repair in ${locationLabel}. Find common faults and request a service.`,
   "/services",
 );
 export default function ServicesPage() {
@@ -16,9 +17,9 @@ export default function ServicesPage() {
       <section className="page-intro container">
         <p className="eyebrow">ONE HOME. SO MANY WAYS TO CARE.</p>
         <h1>
-          A little help.
+          Home appliance services.
           <br />
-          For every corner of home.
+          Here in {site.city}.
         </h1>
         <p>
           Repair, regular maintenance, or a fresh installation.

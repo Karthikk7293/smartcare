@@ -5,6 +5,9 @@ test("home has real navigation, loaded artwork and no horizontal overflow", asyn
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/");
+  await expect(page).toHaveTitle(
+    "Appliance Repair in Koduvayur, Palakkad | Smart Care",
+  );
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
     "Smart service.",
   );
@@ -24,7 +27,7 @@ test("home has real navigation, loaded artwork and no horizontal overflow", asyn
   await page.locator(".service-card").first().click();
   await expect(page).toHaveURL(/washing-machine-repair/);
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    "Washing machine care",
+    "Washing machine repair",
   );
   expect(errors).toEqual([]);
 });
@@ -66,7 +69,7 @@ test("FAQ expands and guides navigate", async ({ page }) => {
   await page.locator(".guide-card").first().click();
   await expect(page).toHaveURL(/guides\/washing-machine-care/);
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    "Small habits",
+    "Washing machine care",
   );
 });
 test("Instagram missing connection has a useful honest fallback", async ({
@@ -134,7 +137,7 @@ test("preview SEO prevents indexing and unknown routes return 404", async ({
   request,
 }) => {
   await page.goto("/services/refrigerator-repair");
-  await expect(page).toHaveTitle(/Refrigerator Repair & Service/);
+  await expect(page).toHaveTitle(/Refrigerator Repair in Koduvayur/);
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
     "content",
     "noindex, nofollow",
@@ -162,6 +165,7 @@ test("all content routes load and mobile menu works", async ({
   }
   for (const path of [
     "/services",
+    "/service-areas",
     "/about",
     "/contact",
     "/guides",
@@ -177,4 +181,51 @@ test("all content routes load and mobile menu works", async ({
       ),
     ).toBe(true);
   }
+});
+
+test("local service coverage, canonical metadata and article links are consistent", async ({
+  page,
+  request,
+}) => {
+  await page.goto("/service-areas");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(
+    "Koduvayur",
+  );
+  await expect(page.locator(".coverage-areas li")).toHaveText(["Koduvayur"]);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    "http://localhost:3000/service-areas",
+  );
+  await page.locator(".service-link-list a").first().click();
+  await expect(page.locator('meta[property="og:url"]')).toHaveAttribute(
+    "content",
+    "http://localhost:3000/services/washing-machine-repair",
+  );
+  await page
+    .getByRole("link", { name: "Read our washing machine care guide" })
+    .click();
+  await expect(page.locator('meta[property="og:type"]')).toHaveAttribute(
+    "content",
+    "article",
+  );
+  await expect(page.locator(".article-cta a")).toHaveAttribute(
+    "href",
+    "/services/washing-machine-repair",
+  );
+  const schemas = await page
+    .locator('script[type="application/ld+json"]')
+    .allTextContents();
+  const article = schemas
+    .map((json) => JSON.parse(json))
+    .find((schema) => schema["@type"] === "Article");
+  expect(article.headline).toEqual(await page.locator("h1").textContent());
+  expect(article.dateModified).toEqual(
+    await page.locator("time").getAttribute("datetime"),
+  );
+  expect((await request.get("/api/instagram")).headers()["x-robots-tag"]).toBe(
+    "noindex, nofollow",
+  );
+  expect(await (await request.get("/sitemap.xml")).text()).not.toContain(
+    "<loc>",
+  );
 });

@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { services, faqs } from "@/lib/content";
-import { site } from "@/lib/site";
-import { breadcrumbSchema, pageMetadata } from "@/lib/seo";
+import { services, faqs, guides } from "@/lib/content";
+import { serviceContent } from "@/lib/service-content";
+import { site, locationLabel } from "@/lib/site";
+import { breadcrumbSchema, pageMetadata, serviceSchema } from "@/lib/seo";
 import { JsonLd } from "@/components/json-ld";
 import { ApplianceArt } from "@/components/appliance-art";
 import { BookButton } from "@/components/booking-provider";
@@ -19,9 +20,10 @@ export async function generateMetadata({
   const { slug } = await params;
   const service = services.find((s) => s.slug === slug);
   if (!service) return {};
+  const content = serviceContent[service.slug];
   return pageMetadata(
-    `${service.name} Repair & Service${site.city ? ` in ${site.city}` : ""}`,
-    service.description,
+    `${content.searchTitle} in ${site.city}`,
+    `${content.searchTitle} in ${locationLabel}. ${content.description}`,
     `/services/${slug}`,
   );
 }
@@ -33,6 +35,8 @@ export default async function ServicePage({
   const { slug } = await params;
   const s = services.find((s) => s.slug === slug);
   if (!s) notFound();
+  const content = serviceContent[s.slug];
+  const guide = guides.find((g) => g.service === s.slug);
   return (
     <>
       <JsonLd
@@ -42,21 +46,7 @@ export default async function ServicePage({
           { name: s.name, path: `/services/${slug}` },
         ])}
       />
-      <JsonLd
-        data={{
-          "@context": "https://schema.org",
-          "@type": "Service",
-          name: `${s.name} repair and service`,
-          description: s.description,
-          url: `${site.url}/services/${slug}`,
-          provider: {
-            "@type": "Organization",
-            name: site.name,
-            "@id": `${site.url}/#business`,
-          },
-          ...(site.areas.length ? { areaServed: site.areas } : {}),
-        }}
-      />
+      <JsonLd data={serviceSchema(s)} />
       <div className="container">
         <nav className="breadcrumbs" aria-label="Breadcrumb">
           <Link href="/">Home</Link>
@@ -69,9 +59,9 @@ export default async function ServicePage({
           <div>
             <p className="eyebrow">{s.tag.toUpperCase()}</p>
             <h1>
-              {s.name} care.
+              {content.heading}.
               <br />
-              <span>One less worry.</span>
+              <span>In {site.city}.</span>
             </h1>
             <p>{s.description}</p>
             <BookButton service={s.slug}>
@@ -91,7 +81,7 @@ export default async function ServicePage({
         <section className="detail-content">
           <div>
             <p className="eyebrow">SOUND FAMILIAR?</p>
-            <h2>Let’s get to the bottom of it.</h2>
+            <h2>Common {s.name.toLowerCase()} problems.</h2>
             <p>
               Share what you’re noticing. These are some common issues we can
               help assess.
@@ -110,10 +100,35 @@ export default async function ServicePage({
             <p className="eyebrow">A LITTLE EVERYDAY CARE</p>
             <h3>Good habits go a long way.</h3>
             <p>{s.care}</p>
-            <Link href="/guides" className="text-link">
-              Explore our care guides <Icon name="arrow" size={17} />
+            <Link
+              href={guide ? `/guides/${guide.slug}` : "/guides"}
+              className="text-link"
+            >
+              {guide
+                ? `Read our ${s.name.toLowerCase()} care guide`
+                : "Explore our care guides"}{" "}
+              <Icon name="arrow" size={17} />
             </Link>
           </aside>
+        </section>
+        <section className="service-assessment">
+          <div>
+            <p className="eyebrow">UNDERSTAND THE NEXT STEP</p>
+            <h2>What an assessment helps establish.</h2>
+            <p>{content.overview}</p>
+          </div>
+          <div>
+            <h2>Before your service visit.</h2>
+            <p>{content.preparation}</p>
+            <p>
+              Request service in {locationLabel}. Include your locality and a
+              nearby landmark; we’ll confirm timing and applicable visit
+              charges.
+            </p>
+            <Link href="/service-areas" className="text-link">
+              View service coverage <Icon name="arrow" size={17} />
+            </Link>
+          </div>
         </section>
         <div className="brands-note">
           <Icon name="wrench" size={21} />
@@ -125,7 +140,24 @@ export default async function ServicePage({
         </div>
       </div>
       <HowItWorks />
-      <FaqSection items={faqs.slice(1, 5)} />
+      <FaqSection
+        items={[...content.faq, faqs[2], faqs[4]]}
+        title={`${s.name} service questions.`}
+      />
+      <section className="section container related-services">
+        <p className="eyebrow">MORE WAYS TO CARE</p>
+        <h2>Help with another appliance?</h2>
+        <div className="service-link-list">
+          {services
+            .filter((service) => service.slug !== s.slug)
+            .map((service) => (
+              <Link key={service.slug} href={`/services/${service.slug}`}>
+                {serviceContent[service.slug].linkLabel}
+                <Icon name="arrow" size={16} />
+              </Link>
+            ))}
+        </div>
+      </section>
       <CareCTA />
     </>
   );

@@ -1,46 +1,60 @@
-function getSiteUrl() {
+import { getSeoDeployment } from "./seo-config";
+
+const deployment = getSeoDeployment(process.env);
+const city = process.env.BUSINESS_CITY || "Koduvayur";
+const district = process.env.BUSINESS_DISTRICT || "Palakkad";
+const region = process.env.BUSINESS_REGION || "Kerala";
+
+function httpsLink(value?: string) {
   try {
-    const url = new URL(process.env.SITE_URL || "http://localhost:3000");
-    if (!["https:", "http:"].includes(url.protocol))
-      throw new Error("Invalid site protocol");
-    return url.origin;
+    const url = new URL(value || "");
+    return url.protocol === "https:" && !url.username && !url.password
+      ? url.toString()
+      : "";
   } catch {
-    return "http://localhost:3000";
+    return "";
   }
 }
 
 export const site = {
   name: "Smart Care",
-  url: getSiteUrl(),
-  description:
-    "Thoughtful repair, servicing and installation for your home appliances. Book washing machine, refrigerator, AC, television and kitchen appliance care with Smart Care.",
+  url: deployment.url,
+  description: `Home appliance repair in ${city}, ${district}. Request washing machine, refrigerator, AC, TV, microwave and water purifier service from Smart Care.`,
   phone: process.env.BUSINESS_PHONE || "",
   whatsapp: (process.env.BUSINESS_WHATSAPP || "").replace(/\D/g, ""),
   email: process.env.BUSINESS_EMAIL || "",
-  city: process.env.BUSINESS_CITY || "",
-  region: process.env.BUSINESS_REGION || "",
+  city,
+  district,
+  region,
   country: process.env.BUSINESS_COUNTRY || "IN",
   street: process.env.BUSINESS_STREET || "",
   postalCode: process.env.BUSINESS_POSTAL_CODE || "",
-  areas: (process.env.BUSINESS_SERVICE_AREAS || "")
-    .split(",")
-    .map((s) => s.trim())
-    .filter(Boolean),
+  areas: [
+    ...new Set(
+      (process.env.BUSINESS_SERVICE_AREAS || city)
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean),
+    ),
+  ],
   hours: process.env.BUSINESS_HOURS || "",
-  mapUrl: process.env.BUSINESS_MAP_URL?.startsWith("https://")
-    ? process.env.BUSINESS_MAP_URL
-    : "",
+  mapUrl: httpsLink(process.env.BUSINESS_MAP_URL),
+  googleProfile: httpsLink(process.env.BUSINESS_GOOGLE_PROFILE_URL),
   instagram: (process.env.INSTAGRAM_USERNAME || "")
     .replace(/^@/, "")
     .replace(/[^a-zA-Z0-9_.]/g, ""),
   bookingEnabled: Boolean(
     process.env.BOOKING_WEBHOOK_URL && process.env.BOOKING_WEBHOOK_SECRET,
   ),
-  indexable: Boolean(
-    process.env.SITE_URL?.startsWith("https://") &&
-    process.env.ALLOW_INDEXING === "true",
-  ),
+  indexable: deployment.indexable,
 };
+
+export const locationLabel = [site.city, site.district]
+  .filter(Boolean)
+  .join(", ");
+export const fullLocationLabel = [site.city, site.district, site.region]
+  .filter(Boolean)
+  .join(", ");
 
 export const contactDetails = {
   phone: site.phone,

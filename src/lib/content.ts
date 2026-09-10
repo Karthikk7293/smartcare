@@ -135,9 +135,16 @@ export const guides = [
   {
     slug: "washing-machine-care",
     category: "LAUNDRY CARE",
-    title: "Small habits. Happier washing machines.",
+    title: "Washing machine care and common warning signs",
     description:
-      "A few simple routines can make laundry day a little smoother.",
+      "How to care for your washing machine with the right detergent, sensible loads and drum cleaning, and when leaks or errors need a technician.",
+    updatedAt: "2026-09-10",
+    headings: [
+      "Use the right detergent and dose",
+      "Avoid overloading the drum",
+      "Clean the door seal and drum",
+      "Recognise faults that need a technician",
+    ],
     service: "washing-machine-repair",
     icon: "washer",
     paragraphs: [
@@ -150,9 +157,16 @@ export const guides = [
   {
     slug: "refrigerator-care",
     category: "KITCHEN CARE",
-    title: "Keep your cool. Care for your fridge.",
+    title: "Refrigerator care: airflow, seals and cooling",
     description:
-      "Give your refrigerator a little breathing room and everyday attention.",
+      "Everyday refrigerator care for clear air vents, clean door seals and ventilation, plus the cooling and leakage changes to report for repair.",
+    updatedAt: "2026-09-10",
+    headings: [
+      "Keep internal air vents clear",
+      "Check the refrigerator door seal",
+      "Allow the recommended ventilation space",
+      "Report cooling changes and persistent leaks",
+    ],
     service: "refrigerator-repair",
     icon: "fridge",
     paragraphs: [
@@ -165,9 +179,16 @@ export const guides = [
   {
     slug: "ac-service-signs",
     category: "HOME COMFORT",
-    title: "Is your AC asking for a little care?",
+    title: "Signs your AC needs service: cooling, noise and leaks",
     description:
-      "The everyday changes that tell you it may be time for a service.",
+      "Notice the AC cooling, airflow and noise changes that may need servicing. Learn what to check safely and what to tell a technician before a visit.",
+    updatedAt: "2026-09-10",
+    headings: [
+      "Watch for changes in cooling and airflow",
+      "Check accessible AC filters",
+      "Take indoor water leaks seriously",
+      "Prepare your model number and error code",
+    ],
     service: "ac-repair",
     icon: "ac",
     paragraphs: [
@@ -178,3 +199,4 @@ export const guides = [
     ],
   },
 ] as const;
+export type Guide = (typeof guides)[number];

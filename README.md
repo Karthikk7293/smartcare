@@ -34,7 +34,7 @@ npm start
 
 ## Add the real business details
 
-All business details are configured in `.env.local` or your hosting environment, using `.env.example` as a guide. Set the actual phone, full international WhatsApp number, email, city, address, opening hours and areas served. Empty details are omitted from the site. No ratings, reviews, service history, warranty period or manufacturer authorisation have been invented.
+Business details are configured in `.env.local` or your hosting environment, using `.env.example` as a guide. The owner-confirmed defaults are **Koduvayur town, Palakkad district, Kerala, India**, with **Koduvayur** as the service area. Palakkad is location context, not a claim of district-wide coverage. Set the actual phone, full international WhatsApp number, email, public business address and opening hours. Empty contact and address details are omitted. No ratings, reviews, service history, warranty period or manufacturer authorisation have been invented.
 
 The original supplied logo is saved unchanged at `public/brand/smart-care-logo.png` and displayed through `src/components/logo.tsx`. CSS clips the outer white padding for the header and footer; the source image is preserved. `src/app/icon.svg` is a simplified house-and-appliance favicon matching the logo. The social preview in `src/app/opengraph-image.tsx` uses the original logo and brand colours.
 
@@ -80,15 +80,21 @@ Official references: [Meta Instagram API documentation](https://developers.faceb
 
 ## Launch and SEO
 
-1. Add the real domain to `SITE_URL` (HTTPS, without a path), contact details, actual city and actual service areas. The supplied logo is already installed.
+The site includes local page titles and descriptions, a service-area page, unique appliance fault information and FAQs, links between repair pages and care guides, canonical URLs, and shared business/website structured data. Service and breadcrumb markup identify individual repair pages. Care guides have descriptive headings, article metadata, a visible publisher and an explicit update date. Update a guide's `updatedAt` in `src/lib/content.ts` only when its content changes; the sitemap uses that date rather than the time of every build. Next's local font loader preloads the self-hosted variable font and adjusts fallback metrics.
+
+Business markup remains `Organization` until a real street address is supplied. Only add a publicly listed business address; do not invent an address or expose a private home address just for structured data. The website links the Google Business Profile when `BUSINESS_GOOGLE_PROFILE_URL` is supplied. FAQs remain useful on-page answers without promising FAQ rich results.
+
+1. Add the real domain to `SITE_URL` (HTTPS, without a path, query or custom port), contact details and any additional confirmed service areas. Koduvayur and the supplied logo are already configured.
 2. Configure booking delivery or WhatsApp and test a real request with the business owner. Connect Instagram and check current account videos. These external integrations have been tested with mocks, not a real business account or receiver.
 3. Review business copy, offered appliances, repair process, warranty statements and privacy/service information against actual operations.
 4. Deploy to a Node-compatible Next.js host with the environment variables. Static export alone cannot run the booking and Instagram APIs. Connect the domain and enable HTTPS.
-5. Set `ALLOW_INDEXING=true`, rebuild and deploy. Until both a real HTTPS domain and this flag are present, pages deliberately use `noindex, nofollow`, robots disallows crawling, and the sitemap is empty. This protects an unfinished preview from being indexed.
+5. Set `ALLOW_INDEXING=true`, rebuild and deploy. Until both a real HTTPS domain and this flag are present, pages deliberately use `noindex, nofollow`, robots disallows crawling, and the sitemap is empty. Vercel and Netlify preview environments stay non-indexable even when they inherit production variables. APIs return `X-Robots-Tag: noindex, nofollow`. Keep indexing disabled on other staging hosts.
 6. Verify Google Search Console with `GOOGLE_SITE_VERIFICATION`, submit `/sitemap.xml`, validate structured data and check indexing. Create/verify an accurate Google Business Profile with consistent contact and location details.
 7. Publish real service videos, useful local content and genuine customer reviews over time. There are no fabricated reviews or aggregate rating markup in this project.
 
-Technical SEO makes the site crawlable and understandable; it cannot guarantee first-place rankings or rich results. Location, relevance, competition, business reputation and ongoing content all matter. See [Google's local business structured data guidance](https://developers.google.com/search/docs/appearance/structured-data/local-business).
+Run `npm run seo:check` before launch. It reads the production env-file configuration and reports missing setup without displaying credentials. Exit code 1 means required launch settings are incomplete, which is expected for the current local preview. The command does not verify domain ownership, live indexing, Business Profile verification or ranking positions. After launch, use Search Console URL inspection for the homepage and service pages, submit the sitemap, and monitor searches and enquiries for Koduvayur. Keep the name, phone, hours and service area consistent with the verified Google Business Profile.
+
+Technical SEO makes the site crawlable and understandable; it cannot guarantee first-place rankings or rich results. Google's local results depend mainly on relevance, distance and prominence. See [Google's local ranking guidance](https://support.google.com/business/answer/7091?hl=en) and [local business structured data guidance](https://developers.google.com/search/docs/appearance/structured-data/local-business).
 
 ## Verify
 
@@ -111,17 +117,20 @@ Integration tests mock network calls. They cover successful webhook acknowledgem
 
 ## Main files
 
-| File                                  | Purpose                                     |
-| ------------------------------------- | ------------------------------------------- |
-| `src/app/page.tsx`                    | Homepage                                    |
-| `src/app/globals.css`                 | Responsive design                           |
-| `src/lib/content.ts`                  | Services, FAQs and care guides              |
-| `src/lib/site.ts`                     | Business configuration                      |
-| `src/components/booking-provider.tsx` | Booking dialog and WhatsApp handoff         |
-| `src/app/api/bookings/route.ts`       | Validated booking delivery                  |
-| `src/lib/instagram.ts`                | Server-only Instagram API connection        |
-| `src/components/instagram-feed.tsx`   | Video player, pagination and fallback       |
-| `src/lib/seo.ts`                      | Metadata and structured data helpers        |
-| `docs/ASSETS.md`                      | Generated image provenance and exact prompt |
+| File                                  | Purpose                                       |
+| ------------------------------------- | --------------------------------------------- |
+| `src/app/page.tsx`                    | Homepage                                      |
+| `src/app/globals.css`                 | Responsive design                             |
+| `src/lib/content.ts`                  | Services, FAQs and care guides                |
+| `src/lib/service-content.ts`          | Appliance-specific assessment advice and FAQs |
+| `src/lib/site.ts`                     | Business configuration                        |
+| `src/components/booking-provider.tsx` | Booking dialog and WhatsApp handoff           |
+| `src/app/api/bookings/route.ts`       | Validated booking delivery                    |
+| `src/lib/instagram.ts`                | Server-only Instagram API connection          |
+| `src/components/instagram-feed.tsx`   | Video player, pagination and fallback         |
+| `src/lib/seo.ts`                      | Metadata and structured data helpers          |
+| `src/lib/seo-config.ts`               | Domain and preview indexing checks            |
+| `scripts/check-seo.ts`                | SEO launch configuration report               |
+| `docs/ASSETS.md`                      | Generated image provenance and exact prompt   |
 
 The domain, business details, live Instagram credentials and booking receiver remain to be supplied before public launch.

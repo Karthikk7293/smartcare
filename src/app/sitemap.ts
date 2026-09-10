@@ -6,15 +6,20 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     "",
     "/services",
+    "/service-areas",
     "/about",
     "/our-work",
     "/contact",
     "/guides",
     ...services.map((s) => `/services/${s.slug}`),
-    ...guides.map((g) => `/guides/${g.slug}`),
-  ].map((path) => ({
-    url: `${site.url}${path}`,
-    changeFrequency: path === "/our-work" ? "daily" : "monthly",
-    priority: !path ? 1 : path.startsWith("/services") ? 0.9 : 0.7,
-  }));
+  ]
+    .map((path) => ({
+      url: `${site.url}${path}`,
+    }))
+    .concat(
+      guides.map((g) => ({
+        url: `${site.url}/guides/${g.slug}`,
+        lastModified: g.updatedAt,
+      })),
+    );
 }

@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { site, instagramUrl } from "@/lib/site";
+import { site, instagramUrl, fullLocationLabel } from "@/lib/site";
 import { services } from "@/lib/content";
+import { serviceContent } from "@/lib/service-content";
 import { Logo } from "./logo";
 import { Icon } from "./icons";
 import { BookButton } from "./booking-provider";
@@ -11,11 +12,7 @@ export function Footer() {
         <div className="footer-main">
           <div className="footer-brand">
             <Logo light />
-            <p>
-              Good care for the appliances
-              <br />
-              that make your house a home.
-            </p>
+            <p>Home appliance repair and service in {fullLocationLabel}.</p>
             <div className="social-links">
               {instagramUrl && (
                 <a
@@ -46,7 +43,7 @@ export function Footer() {
             <h3>Our services</h3>
             {services.map((s) => (
               <Link href={`/services/${s.slug}`} key={s.slug}>
-                {s.name}
+                {serviceContent[s.slug].linkLabel}
               </Link>
             ))}
           </div>
@@ -55,6 +52,7 @@ export function Footer() {
             <Link href="/about">The Smart Care way</Link>
             <Link href="/our-work">Our work & stories</Link>
             <Link href="/guides">Appliance care guides</Link>
+            <Link href="/service-areas">Our service area</Link>
             <Link href="/#faq">Frequently asked questions</Link>
             <Link href="/contact">Get in touch</Link>
           </div>
