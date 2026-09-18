@@ -4,7 +4,7 @@ A responsive home appliance service website built with **Next.js 16 App Router, 
 
 ## Run locally
 
-Use Node.js 22 or newer; Node 24 is recommended. This workspace has Node 24 at `/home/alju/.nvm/versions/node/v24.12.0/bin`.
+Use Node.js 22 or newer; Node 24 is recommended.
 
 ```bash
 nvm use
