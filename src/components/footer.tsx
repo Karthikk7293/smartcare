@@ -50,10 +50,11 @@ export function Footer() {
           <div>
             <h3>A little more about us</h3>
             <Link href="/about">The Smart Care way</Link>
+            <Link href="/how-we-work">How we work</Link>
             <Link href="/our-work">Our work & stories</Link>
             <Link href="/guides">Appliance care guides</Link>
             <Link href="/service-areas">Our service area</Link>
-            <Link href="/#faq">Frequently asked questions</Link>
+            <Link href="/how-we-work#faq">Frequently asked questions</Link>
             <Link href="/contact">Get in touch</Link>
           </div>
           <div className="footer-contact">

@@ -11,20 +11,22 @@ test("home tells the repair story as you scroll, with real navigation and no hor
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
     "Smart service.",
   );
-  const stage = page.locator(".story-stage");
-  await expect(page.locator(".story-scene")).toBeVisible();
-  await expect(stage).toHaveAttribute("data-status", "ready");
+  const home = page.locator('[data-room="home"]');
+  await expect(home.locator(".story-scene")).toBeVisible();
+  await expect(home).toHaveAttribute("data-status", "ready");
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= window.innerWidth,
     ),
   ).toBe(true);
-  const washer = page.locator("[data-story-chapter]").nth(1);
-  await washer.evaluate((chapter) =>
-    chapter.scrollIntoView({ block: "center" }),
-  );
-  await expect(washer).toHaveAttribute("data-active", "");
-  await expect(stage).not.toHaveAttribute("data-status", "ready");
+  // Scroll the washer's scene up the screen, past where the repair finishes.
+  const washer = page.locator('[data-room="washer"]');
+  await washer.locator(".story-scene").evaluate((scene) => {
+    const box = scene.getBoundingClientRect();
+    window.scrollBy(0, box.top + box.height / 2 - window.innerHeight * 0.3);
+  });
+  await expect(washer).toHaveAttribute("data-visible", "");
+  await expect(washer).toHaveAttribute("data-status", "fixed");
   await washer.getByRole("link", { name: "Washing machine repair" }).click();
   await expect(page).toHaveURL(/washing-machine-repair/);
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
@@ -57,7 +59,7 @@ test("booking chooses the service, handles keyboard close and reports preview av
   ).toBeFocused();
 });
 test("FAQ expands and guides navigate", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/how-we-work");
   const question = page
     .locator("summary")
     .filter({ hasText: "Will I know the cost" });
@@ -167,6 +169,7 @@ test("all content routes load and mobile menu works", async ({
   for (const path of [
     "/services",
     "/service-areas",
+    "/how-we-work",
     "/about",
     "/contact",
     "/guides",
