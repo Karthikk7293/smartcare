@@ -1,6 +1,6 @@
 # Smart Care
 
-A responsive home appliance service website built with **Next.js 16 App Router, React 19 and TypeScript**. The design follows the supplied Smart Care logo: navy, service blue and white, with the tagline **Smart service. Better care.** It uses self-hosted Manrope typography, coordinated appliance illustrations and a custom hero photograph.
+A responsive home appliance service website built with **Next.js 16 App Router, React 19 and TypeScript**. The design follows the supplied Smart Care logo: navy, service blue and white, with the tagline **Smart service. Better care.** It uses self-hosted Manrope typography, coordinated appliance illustrations, an illustrated repair crew and a custom home photograph.
 
 ## Run locally
 
@@ -23,6 +23,7 @@ npm start
 ## Included
 
 - Responsive homepage, mobile navigation, accessible booking dialog and keyboard focus handling.
+- A scroll-driven homepage story: two illustrated technicians walk from room to room and repair each appliance on a sticky stage, beside that service's details. On phones the stage sits above the text. Visitors who prefer reduced motion see each repair already finished.
 - Six individual appliance service pages with unique content and service metadata.
 - About, contact, Instagram work gallery, appliance care guides, privacy and service information pages.
 - Validated booking endpoint with consent, honeypot, body-size limit, origin validation, request throttling, delivery timeout and idempotency key.
@@ -120,6 +121,10 @@ Integration tests mock network calls. They cover successful webhook acknowledgem
 | File                                  | Purpose                                       |
 | ------------------------------------- | --------------------------------------------- |
 | `src/app/page.tsx`                    | Homepage                                      |
+| `src/components/repair-story.tsx`     | Homepage story chapters beside the stage      |
+| `src/components/repair-scene.tsx`     | Story rooms, appliances and repair effects    |
+| `src/components/repair-crew.tsx`      | The two illustrated technicians               |
+| `src/lib/story-motion.ts`             | Scroll position and the crew's choreography   |
 | `src/app/globals.css`                 | Responsive design                             |
 | `src/lib/content.ts`                  | Services, FAQs and care guides                |
 | `src/lib/service-content.ts`          | Appliance-specific assessment advice and FAQs |
