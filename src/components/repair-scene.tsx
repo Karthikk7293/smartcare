@@ -1,170 +1,140 @@
+import type { CSSProperties, ReactNode } from "react";
+import { Crew, tone } from "./repair-crew";
+import {
+  FLOOR,
+  SCENE_HEIGHT,
+  SCENE_WIDTH,
+  type StationKind,
+} from "@/lib/story-motion";
+
 /**
- * The scene behind the repair story: a row of rooms, one per station, and the
- * crew in front. Each appliance has a broken layer (fx-broken) and a fixed
- * layer (fx-fixed) that CSS fades with the repair's progress.
+ * One room's scene for the repair story, drawn in line art: every shape takes
+ * its outline from the scene's stroke, the floor is a single line, and the
+ * background is the panel's own. Each appliance has a broken layer
+ * (fx-broken) and a fixed layer (fx-fixed) that CSS fades as the repair
+ * finishes; doors, lids and parts move by custom properties the story sets.
  */
-import { Crew } from "./repair-crew";
-import { STATION_WIDTH, type StationKind } from "@/lib/story-motion";
 
-const FLOOR = 432;
-
-const walls: Record<StationKind, string> = {
-  home: "#f4eee6",
-  washer: "#eaf1fa",
-  fridge: "#eff4f1",
-  ac: "#eef1fa",
-  tv: "#f3efe9",
-  oven: "#edf3f9",
-  purifier: "#eef5f6",
-};
-
-function Room({ kind }: { kind: StationKind }) {
-  return (
-    <>
-      <rect width={STATION_WIDTH} height={FLOOR} fill={walls[kind]} />
-      <rect y={FLOOR} width={STATION_WIDTH} height="68" fill="#eee5d8" />
-      <rect y={FLOOR - 9} width={STATION_WIDTH} height="9" fill="#fff" />
-      <path
-        d={`M0 ${FLOOR + 30}H${STATION_WIDTH}`}
-        stroke="#e3d7c7"
-        strokeWidth="2"
-      />
-      {kind !== "home" && (
-        <>
-          <rect
-            x="-30"
-            y="118"
-            width="60"
-            height={FLOOR - 118}
-            fill="#dfe6ef"
-          />
-          <path
-            d={`M-36 ${FLOOR}V112h72V${FLOOR}`}
-            fill="none"
-            stroke="#fff"
-            strokeWidth="9"
-          />
-        </>
-      )}
-    </>
-  );
+/** A transform written as CSS, about a point given in scene units. */
+function about(x: number, y: number, transform: string): CSSProperties {
+  return { transformOrigin: `${x}px ${y}px`, transform };
 }
 
-function Window({
-  x,
-  y,
-  w = 130,
-  h = 120,
-}: {
-  x: number;
-  y: number;
-  w?: number;
-  h?: number;
-}) {
+type Speck = [x: number, y: number, kind: "ring" | "dot", colour?: string];
+
+/** Small rings and dots that drift around a scene. */
+function Specks({ items }: { items: Speck[] }) {
   return (
-    <g>
-      <rect x={x} y={y} width={w} height={h} rx="4" fill="#dcebfb" />
-      <path
-        d={`M${x + 12} ${y + h - 12}l${w * 0.55} ${-(h - 24)}`}
-        stroke="#fff"
-        strokeWidth="10"
-        opacity=".5"
-      />
-      <rect
-        x={x}
-        y={y}
-        width={w}
-        height={h}
-        rx="4"
-        fill="none"
-        stroke="#fff"
-        strokeWidth="8"
-      />
-      <path
-        d={`M${x + w / 2} ${y}v${h}M${x} ${y + h / 2}h${w}`}
-        stroke="#fff"
-        strokeWidth="6"
-      />
-      <rect x={x - 10} y={y + h} width={w + 20} height="9" rx="3" fill="#fff" />
+    <g className="story-specks">
+      {items.map(([x, y, kind, colour], i) => (
+        <g key={i} transform={`translate(${x} ${y})`}>
+          <g className="story-float" style={{ animationDelay: `${-i * 1.3}s` }}>
+            {kind === "ring" ? (
+              <circle r="6.5" fill="none" stroke={colour ?? tone.ink} />
+            ) : (
+              <circle r="4.5" fill={colour ?? tone.blue} stroke="none" />
+            )}
+          </g>
+        </g>
+      ))}
     </g>
   );
 }
 
-function Plant({ x, scale = 1 }: { x: number; scale?: number }) {
+function Plant({ x, y = FLOOR, s = 1 }: { x: number; y?: number; s?: number }) {
   return (
-    <g transform={`translate(${x} ${FLOOR}) scale(${scale})`}>
-      <path d="M-30-92c-26-20-22-52-4-62 4 26 12 42 4 62z" fill="#6f9b78" />
-      <path d="M26-90c26-22 18-54 0-62-4 28-12 44 0 62z" fill="#5d8a68" />
-      <path d="M0-100c-16-30-4-62 14-70 6 30 2 52-14 70z" fill="#7fab86" />
-      <path d="M-4-96c-30-8-44-36-36-52 20 14 30 30 36 52z" fill="#8bb592" />
-      <path d="M-24-50h48l-6 50h-36z" fill="#d9c1a3" />
-      <rect x="-27" y="-56" width="54" height="10" rx="3" fill="#cdb393" />
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      <g transform="translate(0 -32)">
+        <g className="story-sway">
+          <path d="M0 0C-20-20-26-52-10-78 0-52 4-26 0 0z" fill={tone.sky} />
+          <path d="M0 0C14-28 30-44 30-70 12-58 2-34 0 0z" fill={tone.blue} />
+          <path d="M0 0C-4-30 2-62 14-88 20-58 12-28 0 0z" fill={tone.white} />
+          <path d="M0 0C-12-12-30-18-42-16-30-2-14 2 0 0z" fill={tone.deep} />
+        </g>
+      </g>
+      <path d="M-17-34h34l-5 34h-24z" fill={tone.white} />
+      <path d="M-16.4-25h32.8" fill="none" />
     </g>
   );
 }
 
-/** A warning bubble while broken, a check once fixed. */
+/** A coral "!" while broken that pops into a green tick once fixed. */
 function Badge({ x, y }: { x: number; y: number }) {
   return (
     <g transform={`translate(${x} ${y})`}>
-      <g className="fx-unpop">
-        <g className="anim story-float">
-          <circle r="14" fill="#ef6b5b" />
-          <path
-            d="M0-7v8"
-            stroke="#fff"
-            strokeWidth="3.4"
-            strokeLinecap="round"
-          />
-          <circle cy="6.5" r="2" fill="#fff" />
+      <g className="fx-broken">
+        <g className="story-bob">
+          <circle r="12" fill={tone.coral} />
+          <path d="M0-6v6" fill="none" stroke={tone.white} strokeWidth="2.8" />
+          <circle cy="5" r="1.6" fill={tone.white} stroke="none" />
         </g>
       </g>
-      <g className="fx-pop">
-        <circle r="15" fill="#22a06b" />
-        <path
-          d="M-6.5 0l4.5 4.5 8.5-9"
-          fill="none"
-          stroke="#fff"
-          strokeWidth="3.4"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
+      <g className="fx-fixed">
+        <g className="story-pop">
+          <circle r="12" fill={tone.green} />
+          <path
+            className="unflip"
+            d="M-5 0l3.5 3.5 6.5-7"
+            fill="none"
+            stroke={tone.white}
+            strokeWidth="2.8"
+          />
+        </g>
       </g>
     </g>
   );
 }
 
-/** A small red light that blinks while broken and turns green when fixed. */
-function Light({ x, y, r = 3.5 }: { x: number; y: number; r?: number }) {
+function Label({
+  x,
+  y,
+  children,
+  colour,
+  size = 11,
+  className = "",
+}: {
+  x: number;
+  y: number;
+  children: ReactNode;
+  colour: string;
+  size?: number;
+  className?: string;
+}) {
   return (
-    <>
-      <g className="fx-broken">
-        <circle
-          cx={x}
-          cy={y}
-          r={r}
-          fill="#ef6b5b"
-          className="anim story-blink"
-        />
-      </g>
-      <circle cx={x} cy={y} r={r} fill="#22a06b" className="fx-fixed" />
-    </>
+    <text
+      x={x}
+      y={y}
+      className={`unflip ${className}`}
+      fill={colour}
+      stroke="none"
+      fontSize={size}
+      textAnchor="middle"
+    >
+      {children}
+    </text>
   );
 }
 
-function Drips({ x, y }: { x: number; y: number }) {
+function Frame({ x, y }: { x: number; y: number }) {
   return (
-    <g className="fx-broken">
-      <path
-        className="anim story-drip"
-        d={`M${x} ${y}q4 6 0 9q-4-3 0-9z`}
-        fill="#8ec5f0"
-      />
-      <path
-        className="anim story-drip story-late"
-        d={`M${x + 12} ${y}q4 6 0 9q-4-3 0-9z`}
-        fill="#8ec5f0"
-      />
+    <g transform={`translate(${x} ${y})`}>
+      <rect width="64" height="50" rx="3" fill={tone.white} />
+      <rect x="7" y="7" width="50" height="36" fill={tone.mist} />
+      <circle cx="44" cy="17" r="5" fill={tone.amber} />
+      <path d="M7 43 23 26l11 11 7-6 16 12z" fill={tone.blue} />
+    </g>
+  );
+}
+
+function Clock({ x, y }: { x: number; y: number }) {
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <circle r="20" fill={tone.white} />
+      <circle r="15" fill={tone.mist} stroke="none" />
+      <path d="M0-10V0l7 4" fill="none" />
+      <g className="story-tick">
+        <path d="M0 0v12" fill="none" stroke={tone.coral} strokeWidth="1.6" />
+      </g>
     </g>
   );
 }
@@ -172,62 +142,89 @@ function Drips({ x, y }: { x: number; y: number }) {
 function Home() {
   return (
     <>
+      <Specks
+        items={[
+          [92, 92, "ring"],
+          [150, 140, "dot", tone.amber],
+          [702, 70, "dot", tone.coral],
+          [760, 122, "ring", tone.blue],
+          [40, 330, "dot", tone.blue],
+        ]}
+      />
+      {/* The way to your door, and the pin at the end of it. */}
       <path
-        d="M0 140h800M0 200h800M0 260h800M0 320h800M0 380h800"
-        stroke="#ebe2d5"
-        strokeWidth="2"
+        className="story-route"
+        d="M24 300C90 170 210 230 300 160S450 92 528 118"
+        fill="none"
+        stroke={tone.blue}
+        strokeDasharray="1 11"
+        strokeWidth="3"
       />
-      <Window x={78} y={160} w={126} h={112} />
-      <rect x="70" y="281" width="142" height="22" rx="4" fill="#c99a6b" />
-      <circle cx="92" cy="278" r="9" fill="#ef8a7a" />
-      <circle cx="116" cy="276" r="8" fill="#f2c14e" />
-      <circle cx="166" cy="278" r="9" fill="#ef8a7a" />
-      <circle cx="190" cy="276" r="7" fill="#f2c14e" />
-      <path d="M80 281q20-16 40 0q20-16 40 0q20-16 44 0" fill="#7fab86" />
-      <rect x="536" y="226" width="148" height={FLOOR - 226} fill="#fff" />
-      <rect
-        x="550"
-        y="240"
-        width="120"
-        height={FLOOR - 240}
-        rx="3"
-        fill="#1155aa"
-      />
-      <rect x="566" y="318" width="38" height="92" rx="4" fill="#2766b8" />
-      <rect x="616" y="318" width="38" height="92" rx="4" fill="#2766b8" />
-      <circle
-        cx="610"
-        cy="280"
-        r="17"
-        fill="#cfe2f8"
-        stroke="#2766b8"
-        strokeWidth="5"
-      />
-      <circle cx="654" cy="348" r="5" fill="#f2c14e" />
-      <rect x="544" y="427" width="132" height="12" rx="4" fill="#c49a6c" />
-      <g transform="translate(712 262)">
-        <rect x="-3" y="-30" width="6" height="18" fill="#2b3a4f" />
-        <path d="M-14-12h28l-5 26h-18z" fill="#f2c14e" />
-        <path
-          d="M-9 14h18"
-          stroke="#2b3a4f"
-          strokeWidth="4"
-          strokeLinecap="round"
-        />
-        <circle cy="2" r="22" fill="#ffd77a" opacity=".22" />
+      <g transform="translate(552 150)">
+        <g className="story-float">
+          <path
+            d="M0-44c-13 0-22 9.5-22 21.5C-22-7 0 10 0 10S22-7 22-22.5C22-34.5 13-44 0-44z"
+            fill={tone.coral}
+          />
+          <circle cy="-23" r="8" fill={tone.white} />
+        </g>
       </g>
-      <Plant x={742} scale={0.85} />
-      <text
-        x="610"
-        y="438"
-        textAnchor="middle"
-        fontSize="8"
-        fontWeight="700"
-        fill="#8a6440"
-        letterSpacing="2"
-      >
-        WELCOME
-      </text>
+      {/* Porch, door and steps. */}
+      <path d="M484 238 552 196l68 42z" fill={tone.wood} />
+      <rect x="500" y="238" width="104" height="212" rx="3" fill={tone.white} />
+      <rect x="512" y="250" width="80" height="196" rx="3" fill={tone.blue} />
+      <circle cx="552" cy="292" r="14" fill={tone.sky} />
+      <path d="M552 278v28M538 292h28" fill="none" strokeWidth="1.6" />
+      <rect
+        x="524"
+        y="324"
+        width="56"
+        height="44"
+        rx="3"
+        fill="none"
+        stroke={tone.deep}
+      />
+      <rect
+        x="524"
+        y="380"
+        width="56"
+        height="52"
+        rx="3"
+        fill="none"
+        stroke={tone.deep}
+      />
+      <circle cx="582" cy="372" r="4.5" fill={tone.amber} />
+      <path d="M492 450l8-6h104l8 6" fill={tone.wood} />
+      {/* Lamp, house number and a window box. */}
+      <path d="M628 252h10v10h-10z" fill={tone.ink} />
+      <path d="M624 262h18l-3 20h-12z" fill={tone.white} />
+      <circle
+        className="story-glow"
+        cx="633"
+        cy="276"
+        r="5"
+        fill={tone.amber}
+        stroke="none"
+      />
+      <rect x="620" y="312" width="28" height="20" rx="3" fill={tone.white} />
+      <Label x={634} y={326} colour={tone.deep} size={11}>
+        24
+      </Label>
+      <rect x="664" y="254" width="104" height="96" rx="4" fill={tone.white} />
+      <rect x="672" y="262" width="88" height="80" fill={tone.sky} />
+      <path d="M716 262v80M672 302h88" fill="none" />
+      <path
+        d="M680 334 704 270M700 334 712 302"
+        fill="none"
+        stroke={tone.white}
+        strokeWidth="3"
+      />
+      <rect x="656" y="350" width="120" height="16" rx="3" fill={tone.wood} />
+      <circle cx="680" cy="346" r="6" fill={tone.coral} />
+      <circle cx="704" cy="344" r="7" fill={tone.amber} />
+      <circle cx="730" cy="346" r="6" fill={tone.coral} />
+      <circle cx="752" cy="345" r="6" fill={tone.amber} />
+      <Plant x={634} s={0.9} />
     </>
   );
 }
@@ -235,93 +232,110 @@ function Home() {
 function Washer() {
   return (
     <>
-      <Window x={82} y={112} />
-      <rect x="652" y="262" width="132" height="8" rx="3" fill="#c9a77f" />
-      <rect x="664" y="238" width="44" height="12" rx="4" fill="#f2d9b8" />
-      <rect x="660" y="250" width="52" height="12" rx="4" fill="#cfe0f3" />
-      <rect x="724" y="226" width="20" height="36" rx="5" fill="#7fb0e0" />
-      <rect x="729" y="218" width="10" height="10" rx="2" fill="#1155aa" />
-      <path d="M676 380h92l-8 52h-76z" fill="#d8b98f" />
-      <path d="M682 396h80M686 412h72" stroke="#c09e73" strokeWidth="3" />
-      <path d="M684 380q20-16 40-4q16-10 36 4" fill="#f4f7fb" />
-      <ellipse
-        className="fx-unpop"
-        cx="556"
-        cy={FLOOR + 6}
-        rx="60"
-        ry="7"
-        fill="#8ec5f0"
-        opacity=".75"
+      <Specks
+        items={[
+          [120, 110, "ring"],
+          [190, 70, "dot", tone.amber],
+          [744, 150, "ring", tone.blue],
+          [700, 96, "dot", tone.coral],
+        ]}
       />
+      <Frame x={250} y={150} />
+      {/* A shelf of laundry things. */}
+      <path d="M594 240h112M604 240v10M696 240v10" fill="none" />
+      <path d="M610 240v-28q0-6 6-6h10q6 0 6 6v28z" fill={tone.sky} />
+      <rect x="616" y="196" width="10" height="10" rx="2" fill={tone.blue} />
+      <rect x="648" y="216" width="40" height="24" rx="2" fill={tone.amber} />
+      <path d="M656 228h24" fill="none" />
+      {/* The washing machine. */}
       <rect
-        x="497"
-        y="316"
-        width="122"
-        height="116"
+        x="560"
+        y="300"
+        width="132"
+        height="146"
         rx="10"
-        fill="#f9fbfd"
-        stroke="#bcc8d7"
-        strokeWidth="2"
+        fill={tone.white}
       />
-      <path d="M498 342h120" stroke="#bccde3" strokeWidth="2" />
-      <rect x="509" y="326" width="34" height="8" rx="2" fill="#d0dceb" />
-      <circle cx="598" cy="329" r="7" fill="#bdc9d8" stroke="#5f7b9f" />
-      <Light x={556} y={330} />
-      <circle cx="557" cy="388" r="36" fill="#bbc7d6" />
-      <circle cx="557" cy="388" r="29" fill="#21334b" />
-      <g className="anim anim-fixed story-spin">
-        <circle cx="557" cy="388" r="23" fill="#324053" />
+      <path d="M560 328h132" fill="none" />
+      <rect x="572" y="308" width="42" height="13" rx="3" fill={tone.sky} />
+      <Label
+        x={593}
+        y={318.5}
+        colour={tone.coral}
+        size={10}
+        className="fx-broken story-blink"
+      >
+        E3
+      </Label>
+      <Label
+        x={593}
+        y={318.5}
+        colour={tone.green}
+        size={10}
+        className="fx-fixed"
+      >
+        ON
+      </Label>
+      <circle cx="650" cy="314" r="3" fill={tone.blue} stroke="none" />
+      <circle cx="674" cy="314" r="7" fill={tone.white} />
+      <path d="M674 314l3.5-4.5" fill="none" />
+      <path d="M574 446v5M678 446v5" fill="none" strokeWidth="4" />
+      {/* The drum, behind the door. */}
+      <circle cx="626" cy="388" r="40" fill={tone.mist} />
+      <circle cx="626" cy="388" r="31" fill={tone.deep} />
+      <g transform="translate(626 388)">
+        <g className="story-spin anim-fixed">
+          <path d="M-18-4q4-14 18-10l-2 12q-9 4-16-2z" fill={tone.amber} />
+          <path d="M2 4q12-4 16 8l-12 6q-6-4-4-14z" fill={tone.coral} />
+          <circle cx="-8" cy="12" r="7" fill={tone.sky} />
+        </g>
+      </g>
+      {/* The door swings open on its hinge for the repair. */}
+      <g style={about(584, 388, "scaleX(calc(1 - var(--open) * 0.8))")}>
+        <circle cx="626" cy="388" r="42" fill={tone.white} />
+        <circle cx="626" cy="388" r="31" fill={tone.sky} fillOpacity=".5" />
         <path
-          d="M541 380q16 12 32 0q-4 20-16 20t-16-20z"
-          fill="#f2a868"
-          opacity=".9"
-        />
-        <path
-          d="M545 372q12-8 24 0"
-          stroke="#7fb0e0"
-          strokeWidth="6"
-          strokeLinecap="round"
+          d="M606 374q7-11 20-12"
           fill="none"
+          stroke={tone.white}
+          strokeWidth="3.5"
         />
-        <circle
-          cx="557"
-          cy="388"
-          r="23"
-          fill="none"
-          stroke="#99abc2"
-          strokeWidth="2"
-          strokeDasharray="6 8"
+        <rect
+          x="662"
+          y="378"
+          width="7"
+          height="20"
+          rx="3.5"
+          fill={tone.steel}
         />
+      </g>
+      <Badge x={692} y={292} />
+      {/* The leak, and the puddle the helper wipes away. */}
+      <g style={about(470, 451, "scale(var(--wipe))")}>
+        <ellipse cx="470" cy="451" rx="104" ry="6.5" fill={tone.sky} />
       </g>
       <path
-        d="M538 371a24 24 0 0 1 22-9"
-        stroke="#aab9cc"
-        strokeWidth="3"
-        strokeLinecap="round"
-        fill="none"
+        className="fx-broken story-drip"
+        d="M590 446q-3 5 0 7 3-2 0-7z"
+        fill={tone.sky}
       />
-      <Drips x={548} y={424} />
       <g className="fx-fixed">
-        <circle
-          className="anim anim-fixed story-bubble"
-          cx="530"
-          cy="306"
-          r="5"
-          fill="none"
-          stroke="#9cc8f0"
-          strokeWidth="2"
-        />
-        <circle
-          className="anim anim-fixed story-bubble story-late"
-          cx="586"
-          cy="300"
-          r="4"
-          fill="none"
-          stroke="#9cc8f0"
-          strokeWidth="2"
-        />
+        {[0, 1, 2].map((i) => (
+          <circle
+            key={i}
+            className="story-bubble anim-fixed"
+            style={{ animationDelay: `${-i * 0.7}s` }}
+            cx={600 + i * 26}
+            cy="290"
+            r={4 + (i % 2) * 2}
+            fill={tone.white}
+          />
+        ))}
       </g>
-      <Badge x={624} y={304} />
+      {/* A laundry basket. */}
+      <path d="M710 450l-7-44h72l-7 44z" fill={tone.wood} />
+      <path d="M708 420h62M710 434h58" fill="none" />
+      <path d="M712 406q8-14 22-8 10-10 24-2 8 2 10 10z" fill={tone.sky} />
     </>
   );
 }
@@ -329,271 +343,241 @@ function Washer() {
 function Fridge() {
   return (
     <>
-      <g transform="translate(140 168)">
-        <circle r="28" fill="#fff" stroke="#c9d6e6" strokeWidth="5" />
-        <path
-          d="M0 0V-17M0 0l12 7"
-          stroke="#23354d"
-          strokeWidth="3"
-          strokeLinecap="round"
-        />
-      </g>
-      <rect
-        x="652"
-        y="118"
-        width="148"
-        height="92"
-        rx="6"
-        fill="#fff"
-        stroke="#d5dfeb"
-        strokeWidth="2"
+      <Specks
+        items={[
+          [110, 120, "ring", tone.blue],
+          [170, 80, "dot", tone.coral],
+          [760, 110, "dot", tone.amber],
+          [744, 180, "ring"],
+        ]}
       />
-      <path d="M726 118v92" stroke="#d5dfeb" strokeWidth="2" />
-      <path
-        d="M714 150v24M738 150v24"
-        stroke="#9fb0c6"
-        strokeWidth="4"
-        strokeLinecap="round"
-      />
-      <rect x="652" y="340" width="148" height="10" fill="#cdb89c" />
-      <rect
-        x="656"
-        y="350"
-        width="144"
-        height={FLOOR - 350}
-        fill="#f6f8fb"
-        stroke="#d5dfeb"
-        strokeWidth="2"
-      />
-      <path
-        d="M690 310a20 12 0 0 0 40 0z"
-        fill="#fff"
-        stroke="#d5dfeb"
-        strokeWidth="2"
-      />
-      <circle cx="700" cy="304" r="7" fill="#ef8a7a" />
-      <circle cx="714" cy="300" r="8" fill="#f2c14e" />
-      <circle cx="724" cy="306" r="6" fill="#8bb592" />
+      <Clock x={250} y={150} />
+      {/* Heat shimmers off a fridge that's not cooling. */}
       <g className="fx-broken">
-        <path
-          className="anim story-rise"
-          d="M548 212q6-8 0-16t0-16"
-          stroke="#f2a36b"
-          strokeWidth="3"
-          strokeLinecap="round"
-          fill="none"
-        />
-        <path
-          className="anim story-rise story-late"
-          d="M572 210q6-8 0-16t0-16"
-          stroke="#f2a36b"
-          strokeWidth="3"
-          strokeLinecap="round"
-          fill="none"
-        />
-        <path
-          className="anim story-rise"
-          d="M596 212q6-8 0-16t0-16"
-          stroke="#f2a36b"
-          strokeWidth="3"
-          strokeLinecap="round"
-          fill="none"
-        />
+        {[0, 1, 2].map((i) => (
+          <path
+            key={i}
+            className="story-rise"
+            style={{ animationDelay: `${-i * 0.6}s` }}
+            d={`M${614 + i * 26} 192q-5-7 0-14t0-14`}
+            fill="none"
+            stroke={tone.coral}
+          />
+        ))}
       </g>
       <rect
-        x="512"
-        y="220"
-        width="114"
-        height="212"
-        rx="11"
-        fill="#e2e9f2"
-        stroke="#a4b4c9"
-        strokeWidth="2"
+        x="580"
+        y="204"
+        width="124"
+        height="246"
+        rx="10"
+        fill={tone.white}
       />
-      <path d="M513 290h112" stroke="#a4b4c9" strokeWidth="2" />
-      <path
-        d="M528 240v32M528 306v52"
-        stroke="#4a607c"
-        strokeWidth="5"
-        strokeLinecap="round"
-      />
-      <path d="M610 232v188" stroke="#fff" strokeWidth="4" opacity=".7" />
-      <rect x="560" y="238" width="38" height="22" rx="4" fill="#23354d" />
-      <text
+      <path d="M580 286h124" fill="none" />
+      <rect x="589" y="220" width="7" height="50" rx="3.5" fill={tone.steel} />
+      <rect x="622" y="222" width="54" height="30" rx="5" fill={tone.sky} />
+      <Label
+        x={649}
+        y={242}
+        colour={tone.coral}
+        size={14}
         className="fx-broken"
-        x="579"
-        y="254"
-        textAnchor="middle"
-        fontSize="12"
-        fontWeight="700"
-        fill="#ff8f80"
       >
-        18°
-      </text>
-      <text
-        className="fx-fixed"
-        x="579"
-        y="254"
-        textAnchor="middle"
-        fontSize="12"
-        fontWeight="700"
-        fill="#9fd3ff"
-      >
+        12°
+      </Label>
+      <Label x={649} y={242} colour={tone.blue} size={14} className="fx-fixed">
         4°
-      </text>
+      </Label>
       <g className="fx-fixed">
-        <path
-          className="anim anim-fixed story-twinkle"
-          d="M500 250l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"
-          fill="#9fd3ff"
+        {[
+          [606, 236],
+          [690, 216],
+          [694, 266],
+        ].map(([x, y], i) => (
+          <g key={i} transform={`translate(${x} ${y})`}>
+            <path
+              className="story-twinkle"
+              style={{ animationDelay: `${-i * 0.5}s` }}
+              d="M0-7v14M-6-3.5l12 7M-6 3.5l12-7"
+              fill="none"
+              stroke={tone.blue}
+              strokeWidth="1.8"
+            />
+          </g>
+        ))}
+      </g>
+      {/* Inside the fridge, seen when the door opens. */}
+      <rect x="586" y="291" width="112" height="153" rx="4" fill={tone.mist} />
+      <path d="M586 340h112M586 392h112" fill="none" />
+      <path d="M598 340v-28q0-5 5-5h4q5 0 5 5v28z" fill={tone.sky} />
+      <circle cx="634" cy="331" r="9" fill={tone.coral} />
+      <path d="M652 340l14-16 14 16z" fill={tone.amber} />
+      <rect x="600" y="370" width="30" height="22" rx="3" fill={tone.white} />
+      <rect x="640" y="364" width="22" height="28" rx="4" fill={tone.green} />
+      <path d="M598 444q20-26 46-18 26-10 48 18z" fill={tone.green} />
+      {/* The door, hinged on the right. */}
+      <g style={about(704, 368, "scaleX(calc(1 - var(--open) * 0.86))")}>
+        <rect
+          x="580"
+          y="288"
+          width="124"
+          height="162"
+          rx="8"
+          fill={tone.white}
+        />
+        <rect
+          x="589"
+          y="302"
+          width="7"
+          height="66"
+          rx="3.5"
+          fill={tone.steel}
         />
         <path
-          className="anim anim-fixed story-twinkle story-late"
-          d="M640 300l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"
-          fill="#9fd3ff"
-        />
-        <path
-          className="anim anim-fixed story-twinkle"
-          d="M644 380l1.5 4.5 4.5 1.5-4.5 1.5-1.5 4.5-1.5-4.5-4.5-1.5 4.5-1.5z"
-          fill="#bfe3ff"
+          d="M660 314c-4-6-12-2-8 4l8 8 8-8c4-6-4-10-8-4z"
+          fill={tone.coral}
         />
       </g>
-      <Badge x={630} y={214} />
+      <path d="M592 450v1M692 450v1" fill="none" strokeWidth="4" />
+      <Badge x={704} y={200} />
+      <Plant x={752} s={0.95} />
     </>
   );
 }
 
 function AirConditioner() {
+  // The stepladder's rails, and where its steps meet them.
+  const front = (y: number) => 480 + ((FLOOR - y) * 38) / 128;
+  const back = (y: number) => 576 - ((FLOOR - y) * 34) / 128;
   return (
     <>
-      <rect x="70" y="112" width="138" height="152" rx="4" fill="#dcebfb" />
-      <path d="M139 112v152M70 188h138" stroke="#fff" strokeWidth="6" />
-      <rect
-        x="70"
-        y="112"
-        width="138"
-        height="152"
-        rx="4"
-        fill="none"
-        stroke="#fff"
-        strokeWidth="8"
+      <Specks
+        items={[
+          [90, 90, "ring"],
+          [160, 140, "dot", tone.amber],
+          [740, 60, "dot", tone.coral],
+          [770, 230, "ring", tone.blue],
+        ]}
       />
-      <path
-        d="M58 104h162"
-        stroke="#9fb0c6"
-        strokeWidth="4"
-        strokeLinecap="round"
-      />
-      <path d="M62 104q-6 90 10 170h26q-20-80-14-170z" fill="#bcd3ef" />
-      <path d="M216 104q6 90-10 170h-26q20-80 14-170z" fill="#bcd3ef" />
-      <rect
-        x="660"
-        y="230"
-        width="96"
-        height="70"
-        rx="4"
-        fill="#fff"
-        stroke="#d5dfeb"
-        strokeWidth="4"
-      />
-      <path d="M668 290l26-30 20 18 14-12 20 24z" fill="#9fc0a8" />
-      <rect
-        x="766"
-        y="300"
-        width="26"
-        height={FLOOR - 300}
-        rx="4"
-        fill="#c9a77f"
-      />
-      <rect
-        x="620"
-        y="372"
-        width="172"
-        height="34"
-        rx="6"
-        fill="#fff"
-        stroke="#d5dfeb"
-        strokeWidth="2"
-      />
-      <rect x="616" y="362" width="148" height="46" rx="10" fill="#bcd3ef" />
-      <ellipse cx="740" cy="360" rx="22" ry="10" fill="#fff" />
-      <path d="M628 408v24M780 408v24" stroke="#c9a77f" strokeWidth="6" />
-      {/* The stepladder the lead climbs. */}
-      <path
-        d="M384 432l14-46h20l14 46"
-        fill="none"
-        stroke="#8fa3bd"
-        strokeWidth="5"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M392 410h32"
-        stroke="#8fa3bd"
-        strokeWidth="5"
-        strokeLinecap="round"
-      />
-      <rect x="390" y="382" width="36" height="7" rx="2" fill="#c9d4e2" />
-      <rect
-        x="492"
-        y="140"
-        width="182"
-        height="74"
-        rx="15"
-        fill="#f9fbfd"
-        stroke="#bec9d8"
-        strokeWidth="2"
-      />
-      <path d="M502 188h162v13H502z" fill="#c2d1e5" />
-      <path d="M506 193h154m-150 5h146" stroke="#738bab" strokeWidth="2" />
-      <path
-        d="M508 156h104"
-        stroke="#fff"
-        strokeWidth="4"
-        strokeLinecap="round"
-      />
-      <Light x={650} y={168} r={3} />
-      <g className="fx-flap">
+      <Frame x={190} y={176} />
+      {/* A thermometer on the wall, hot then comfortable. */}
+      <g transform="translate(330 170)">
+        <rect x="-7" y="-36" width="14" height="60" rx="7" fill={tone.white} />
+        <circle cy="26" r="10" fill={tone.white} />
+        <circle cy="26" r="6" fill={tone.coral} stroke="none" />
         <rect
-          x="506"
-          y="203"
-          width="156"
-          height="7"
-          rx="3.5"
-          fill="#dfe7f1"
-          stroke="#a9b8cb"
+          className="fx-broken"
+          x="-3"
+          y="-28"
+          width="6"
+          height="52"
+          rx="3"
+          fill={tone.coral}
+          stroke="none"
+        />
+        <rect
+          className="fx-fixed"
+          x="-3"
+          y="2"
+          width="6"
+          height="22"
+          rx="3"
+          fill={tone.blue}
+          stroke="none"
         />
       </g>
-      <Drips x={640} y={216} />
+      {/* The indoor unit; its front lifts to reach the filter. */}
+      <rect x="436" y="90" width="232" height="72" rx="16" fill={tone.white} />
+      <rect x="448" y="100" width="208" height="36" rx="6" fill={tone.sky} />
+      <path
+        d="M460 104v28M476 104v28M492 104v28M508 104v28M524 104v28M540 104v28M556 104v28M572 104v28M588 104v28M604 104v28M620 104v28M636 104v28"
+        fill="none"
+        strokeWidth="1.2"
+      />
+      <g style={about(552, 92, "scaleY(calc(1 - var(--open) * 0.75))")}>
+        <rect
+          x="438"
+          y="92"
+          width="228"
+          height="48"
+          rx="14"
+          fill={tone.white}
+        />
+        <path d="M458 116h70" fill="none" strokeWidth="1.6" />
+      </g>
+      <path d="M452 150h200" fill="none" />
+      <rect x="610" y="108" width="40" height="18" rx="3" fill={tone.mist} />
+      <Label
+        x={630}
+        y={121}
+        colour={tone.coral}
+        size={10}
+        className="fx-broken"
+      >
+        31°
+      </Label>
+      <Label x={630} y={121} colour={tone.blue} size={10} className="fx-fixed">
+        22°
+      </Label>
+      <circle
+        className="fx-broken story-blink"
+        cx="648"
+        cy="150"
+        r="3.5"
+        fill={tone.coral}
+        stroke="none"
+      />
+      <circle
+        className="fx-fixed"
+        cx="648"
+        cy="150"
+        r="3.5"
+        fill={tone.green}
+        stroke="none"
+      />
+      <Badge x={668} y={84} />
+      {/* Drips while broken, cool air once it's fixed. */}
+      {[0, 1].map((i) => (
+        <path
+          key={i}
+          className="fx-broken story-drip"
+          style={{ animationDelay: `${-i * 0.8}s` }}
+          d={`M${470 + i * 30} 164q-3 5 0 7 3-2 0-7z`}
+          fill={tone.sky}
+        />
+      ))}
       <g className="fx-fixed">
-        <path
-          className="anim anim-fixed story-flow"
-          d="M528 228c-8 12 8 16 0 27s8 16 0 27"
-          stroke="#9fc8f0"
-          strokeWidth="3"
-          strokeLinecap="round"
-          fill="none"
-          strokeDasharray="10 7"
-        />
-        <path
-          className="anim anim-fixed story-flow"
-          d="M578 228c-8 12 8 16 0 27s8 16 0 27"
-          stroke="#9fc8f0"
-          strokeWidth="3"
-          strokeLinecap="round"
-          fill="none"
-          strokeDasharray="10 7"
-        />
-        <path
-          className="anim anim-fixed story-flow"
-          d="M628 228c-8 12 8 16 0 27s8 16 0 27"
-          stroke="#9fc8f0"
-          strokeWidth="3"
-          strokeLinecap="round"
-          fill="none"
-          strokeDasharray="10 7"
-        />
+        {[0, 1, 2, 3].map((i) => (
+          <path
+            key={i}
+            className="story-flow anim-fixed"
+            style={{ animationDelay: `${-i * 0.4}s` }}
+            d={`M${478 + i * 46} 170q12 14 0 28t0 28`}
+            fill="none"
+            stroke={tone.blue}
+            strokeDasharray="8 10"
+          />
+        ))}
       </g>
-      <Badge x={680} y={134} />
+      {/* The stepladder. */}
+      <path
+        d={`M480 ${FLOOR}L518 322M576 ${FLOOR}L542 322`}
+        fill="none"
+        strokeWidth="3.4"
+      />
+      {[418, 386, 354].map((y) => (
+        <rect
+          key={y}
+          x={front(y) - 2}
+          y={y - 3}
+          width={back(y) - front(y) + 4}
+          height="6"
+          rx="2"
+          fill={tone.amber}
+        />
+      ))}
+      <rect x="512" y="314" width="36" height="9" rx="2" fill={tone.amber} />
+      <Plant x={740} s={1.05} />
     </>
   );
 }
@@ -601,64 +585,78 @@ function AirConditioner() {
 function Television() {
   return (
     <>
-      <rect
-        x="92"
-        y="128"
-        width="116"
-        height="84"
-        rx="3"
-        fill="#fff"
-        stroke="#d6c7b2"
-        strokeWidth="5"
+      <Specks
+        items={[
+          [110, 100, "ring", tone.blue],
+          [176, 150, "dot", tone.coral],
+          [766, 80, "ring"],
+          [720, 190, "dot", tone.amber],
+        ]}
       />
-      <path d="M100 204l30-38 22 22 16-14 32 30z" fill="#c9b08f" />
-      <circle cx="180" cy="148" r="9" fill="#f2c14e" />
-      <path d="M736 260v172" stroke="#2b3a4f" strokeWidth="4" />
-      <path d="M712 214h48l12 48h-72z" fill="#f2d9b8" />
-      <ellipse cx="736" cy="290" rx="44" ry="34" fill="#ffd77a" opacity=".2" />
-      <rect x="716" y="426" width="40" height="8" rx="3" fill="#2b3a4f" />
-      <rect x="466" y="372" width="218" height="60" rx="6" fill="#d7c3a5" />
-      <path d="M476 400h96m10 0h92" stroke="#c4ad8b" strokeWidth="2" />
-      <circle cx="526" cy="390" r="3" fill="#a58c69" />
-      <circle cx="628" cy="390" r="3" fill="#a58c69" />
-      <rect x="569" y="362" width="14" height="10" fill="#23354d" />
-      <rect x="548" y="368" width="56" height="5" rx="2" fill="#23354d" />
-      <rect x="502" y="266" width="148" height="98" rx="7" fill="#23354d" />
-      <rect x="508" y="272" width="136" height="84" rx="3" fill="#0f1a28" />
-      <g className="fx-fixed">
-        <rect x="508" y="272" width="136" height="84" rx="3" fill="#a9cdf2" />
-        <circle cx="612" cy="294" r="11" fill="#ffd27a" />
-        <path d="M508 340l34-34 26 24 22-18 54 44H508z" fill="#7fb08f" />
-        <path d="M508 356v-12l40-14 50 10 46-8v24z" fill="#5c9474" />
-        <path
-          className="anim anim-fixed story-float"
-          d="M546 290q4-4 8 0q4-4 8 0"
-          stroke="#2b3a4f"
-          strokeWidth="2"
-          fill="none"
-          strokeLinecap="round"
-        />
-      </g>
+      <Frame x={176} y={170} />
+      {/* The console, the set-top box and its cable. */}
+      <rect x="498" y="388" width="266" height="56" rx="6" fill={tone.wood} />
+      <path d="M587 388v56M676 388v56" fill="none" />
+      <path d="M534 414h18M620 414h18M712 414h18" fill="none" strokeWidth="3" />
+      <path d="M510 444v6M752 444v6" fill="none" strokeWidth="4" />
+      <rect x="512" y="370" width="58" height="18" rx="3" fill={tone.ink} />
+      <circle
+        className="fx-broken story-blink"
+        cx="560"
+        cy="379"
+        r="2.6"
+        fill={tone.coral}
+        stroke="none"
+      />
+      <circle
+        className="fx-fixed"
+        cx="560"
+        cy="379"
+        r="2.6"
+        fill={tone.green}
+        stroke="none"
+      />
+      <path d="M548 370q-6-16 10-30" fill="none" />
+      {/* The television. */}
+      <path d="M626 372h40l8 16h-56z" fill={tone.white} />
+      <rect x="540" y="248" width="212" height="126" rx="8" fill={tone.ink} />
+      <rect x="549" y="257" width="194" height="108" rx="3" fill={tone.sky} />
       <g className="fx-broken">
-        <g className="anim story-static">
-          <path
-            d="M512 282h128M512 296h96M528 310h112M512 324h120M520 338h96M512 350h128"
-            stroke="#9aaac0"
-            strokeWidth="3"
-            opacity=".55"
-          />
+        <g className="story-static">
+          {[268, 280, 292, 304, 316, 328, 340, 352].map((y, i) => (
+            <path
+              key={y}
+              d={`M${560 + (i % 3) * 8} ${y}h${40 + (i % 2) * 26}m14 0h${30 + (i % 3) * 18}m12 0h24`}
+              fill="none"
+              stroke={tone.steel}
+              strokeWidth="3"
+            />
+          ))}
         </g>
-        <path
-          d="M560 300l14 12-10 6 16 14"
-          stroke="#ef6b5b"
-          strokeWidth="3"
-          fill="none"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
       </g>
-      <Light x={576} y={360} r={2.2} />
-      <Badge x={652} y={262} />
+      <g className="fx-fixed">
+        <rect
+          x="549"
+          y="257"
+          width="194"
+          height="108"
+          rx="3"
+          fill={tone.mist}
+          stroke="none"
+        />
+        <circle
+          className="story-glow"
+          cx="700"
+          cy="292"
+          r="15"
+          fill={tone.amber}
+        />
+        <path d="M549 336q44-36 92-8t102-6v43H549z" fill={tone.blue} />
+        <path d="M600 365q40-30 90-20t53-2v22z" fill={tone.deep} />
+        <path d="M578 290q4-10 14-8 6-8 16-2 10 0 10 10z" fill={tone.white} />
+      </g>
+      <Badge x={752} y={244} />
+      <Plant x={786} s={0.8} />
     </>
   );
 }
@@ -666,143 +664,91 @@ function Television() {
 function Microwave() {
   return (
     <>
-      <rect x="84" y="250" width="120" height="8" rx="3" fill="#c9a77f" />
-      <rect x="96" y="222" width="20" height="28" rx="4" fill="#f2d9b8" />
-      <rect x="124" y="214" width="22" height="36" rx="4" fill="#cfe0f3" />
-      <rect x="154" y="226" width="20" height="24" rx="4" fill="#e7c3a0" />
-      <rect
-        x="440"
-        y="112"
-        width="360"
-        height="94"
-        rx="6"
-        fill="#fff"
-        stroke="#d5dfeb"
-        strokeWidth="2"
+      <Specks
+        items={[
+          [100, 110, "ring"],
+          [164, 70, "dot", tone.blue],
+          [760, 100, "ring", tone.blue],
+          [712, 60, "dot", tone.coral],
+        ]}
       />
-      <path d="M560 112v94M680 112v94" stroke="#d5dfeb" strokeWidth="2" />
-      <path
-        d="M548 180v14M572 180v14M668 180v14M692 180v14"
-        stroke="#9fb0c6"
-        strokeWidth="4"
-        strokeLinecap="round"
-      />
-      <path
-        d="M440 236h360M440 276h360M440 316h360M500 206v134M580 206v134M660 206v134M740 206v134"
-        stroke="#dde6f0"
-        strokeWidth="2"
-      />
-      <rect x="440" y="340" width="360" height="11" fill="#cdb89c" />
-      <rect
-        x="446"
-        y="351"
-        width="354"
-        height={FLOOR - 351}
-        fill="#f6f8fb"
-        stroke="#d5dfeb"
-        strokeWidth="2"
-      />
-      <path d="M560 351v81M680 351v81" stroke="#d5dfeb" strokeWidth="2" />
-      <path
-        d="M548 372v16M572 372v16M668 372v16M692 372v16"
-        stroke="#9fb0c6"
-        strokeWidth="4"
-        strokeLinecap="round"
-      />
-      <path d="M690 340v-24a18 18 0 0 1 36 0v24z" fill="#9fb0c6" />
-      <path
-        d="M726 318q12 0 12 12"
-        stroke="#9fb0c6"
-        strokeWidth="4"
-        fill="none"
-      />
+      {/* A spice shelf and a hanging rail. */}
+      <path d="M560 192h150M574 192v8M696 192v8" fill="none" />
+      <rect x="578" y="170" width="16" height="22" rx="3" fill={tone.coral} />
+      <rect x="600" y="164" width="16" height="28" rx="3" fill={tone.amber} />
+      <rect x="622" y="172" width="16" height="20" rx="3" fill={tone.green} />
+      <path d="M220 150h120" fill="none" />
+      <path d="M244 150v30a8 8 0 0 0 16 0" fill="none" />
+      <path d="M286 150v26" fill="none" />
+      <ellipse cx="286" cy="186" rx="9" ry="11" fill={tone.steel} />
+      <path d="M318 150v40" fill="none" />
+      <path d="M312 190h12l-2 12h-8z" fill={tone.amber} />
+      {/* The counter. */}
+      <rect x="520" y="328" width="262" height="12" rx="3" fill={tone.wood} />
+      <rect x="528" y="340" width="246" height="106" rx="4" fill={tone.white} />
+      <path d="M651 340v106" fill="none" />
+      <path d="M640 362v24M662 362v24" fill="none" strokeWidth="4" />
+      <path d="M534 446v4M768 446v4" fill="none" strokeWidth="4" />
+      {/* The microwave. */}
       <g className="fx-broken">
-        <circle
-          className="anim story-rise"
-          cx="512"
-          cy="258"
-          r="9"
-          fill="#b9c3cf"
-        />
-        <circle
-          className="anim story-rise story-late"
-          cx="530"
-          cy="252"
-          r="7"
-          fill="#c9d2dc"
-        />
-        <circle
-          className="anim story-rise"
-          cx="548"
-          cy="260"
-          r="6"
-          fill="#b9c3cf"
-        />
+        {[0, 1].map((i) => (
+          <path
+            key={i}
+            className="story-rise"
+            style={{ animationDelay: `${-i * 0.9}s` }}
+            d={`M${640 + i * 34} 236q-6-8 0-14t0-14`}
+            fill="none"
+            stroke={tone.steel}
+            strokeWidth="3"
+          />
+        ))}
       </g>
+      <rect x="556" y="242" width="170" height="86" rx="10" fill={tone.white} />
+      <rect x="568" y="254" width="104" height="62" rx="5" fill={tone.sky} />
       <rect
-        x="488"
-        y="268"
-        width="138"
-        height="72"
-        rx="8"
-        fill="#e6edf6"
-        stroke="#b0bed0"
-        strokeWidth="2"
-      />
-      <rect x="497" y="277" width="92" height="54" rx="4" fill="#23354d" />
-      <g className="fx-fixed">
-        <rect
-          x="497"
-          y="277"
-          width="92"
-          height="54"
-          rx="4"
-          fill="#ffb35c"
-          opacity=".85"
-        />
-        <ellipse cx="543" cy="322" rx="26" ry="5" fill="#ffe1b0" />
-        <path d="M530 318q13 9 26 0z" fill="#fff" />
-        <path
-          className="anim anim-fixed story-rise"
-          d="M536 310q4-6 0-12M548 310q4-6 0-12"
-          stroke="#fff"
-          strokeWidth="2"
-          strokeLinecap="round"
-          fill="none"
-        />
-      </g>
-      <path
-        d="M582 284v40"
-        stroke="#bacbe1"
-        strokeWidth="4"
-        strokeLinecap="round"
-      />
-      <rect x="596" y="279" width="22" height="12" rx="2" fill="#3f526a" />
-      <text
-        className="fx-broken"
-        x="607"
-        y="288.5"
-        textAnchor="middle"
-        fontSize="7"
-        fontWeight="700"
-        fill="#ff8f80"
-      >
-        Err
-      </text>
-      <text
         className="fx-fixed"
-        x="607"
-        y="288.5"
-        textAnchor="middle"
-        fontSize="7"
-        fontWeight="700"
-        fill="#9fe0bd"
+        x="568"
+        y="254"
+        width="104"
+        height="62"
+        rx="5"
+        fill={tone.amber}
+        fillOpacity=".45"
+      />
+      <path d="M582 306h76" fill="none" />
+      <path d="M604 306a16 10 0 0 0 32 0z" fill={tone.coral} />
+      <path
+        className="fx-fixed story-rise anim-fixed"
+        d="M614 296q-4-6 0-11t0-11M626 296q-4-6 0-11t0-11"
+        fill="none"
+        stroke={tone.white}
+      />
+      <rect x="682" y="254" width="34" height="62" rx="4" fill={tone.mist} />
+      <rect x="686" y="259" width="26" height="14" rx="2" fill={tone.ink} />
+      <Label
+        x={699}
+        y={270}
+        colour={tone.coral}
+        size={9}
+        className="fx-broken story-blink"
       >
-        OK
-      </text>
-      <circle cx="607" cy="304" r="5.5" fill="#b7c4d4" stroke="#8096b3" />
-      <circle cx="607" cy="322" r="5.5" fill="#b7c4d4" stroke="#8096b3" />
-      <Badge x={630} y={262} />
+        E1
+      </Label>
+      <Label x={699} y={270} colour={tone.green} size={9} className="fx-fixed">
+        0:30
+      </Label>
+      <circle cx="692" cy="284" r="3" fill={tone.white} />
+      <circle cx="706" cy="284" r="3" fill={tone.white} />
+      <circle cx="692" cy="298" r="3" fill={tone.white} />
+      <circle cx="706" cy="298" r="3" fill={tone.amber} />
+      <Badge x={728} y={238} />
+      <g className="fx-fixed">
+        <g className="story-pop">
+          <Label x={612} y={226} colour={tone.amber} size={16}>
+            ding!
+          </Label>
+        </g>
+      </g>
     </>
   );
 }
@@ -810,61 +756,100 @@ function Microwave() {
 function Purifier() {
   return (
     <>
-      <Window x={82} y={118} />
-      <Plant x={724} />
-      <rect x="474" y="372" width="148" height="9" rx="3" fill="#d7c3a5" />
-      <path d="M488 381v51M608 381v51" stroke="#c4ad8b" strokeWidth="6" />
-      <rect
-        x="506"
-        y="206"
-        width="78"
-        height="118"
-        rx="18"
-        fill="#f4f7fb"
-        stroke="#b0bdcf"
-        strokeWidth="2"
+      <Specks
+        items={[
+          [100, 90, "ring", tone.blue],
+          [170, 140, "dot", tone.amber],
+          [770, 110, "ring"],
+          [740, 60, "dot", tone.coral],
+        ]}
       />
-      <path
-        d="M507 268h76v30a24 24 0 0 1-24 24h-28a24 24 0 0 1-24-24z"
-        fill="#d2ddeb"
-      />
-      <rect x="531" y="228" width="28" height="7" rx="3" fill="#aebcce" />
-      <Light x={545} y={250} r={3} />
-      <path d="M540 322h12v10h-4v4h-4v-4h-4z" fill="#788fae" />
-      <path
-        d="M532 342h28l-3 30h-22z"
-        fill="#eef6ff"
-        stroke="#9fb7d4"
-        strokeWidth="2"
-      />
-      <path
-        className="fx-fill-y"
-        d="M534.5 352h23l-2 18.5h-19z"
-        fill="#8fc8f2"
-        opacity=".85"
-      />
-      <g className="fx-broken">
-        <path
-          className="anim story-drip"
-          d="M546 337q3 5 0 7q-3-2 0-7z"
-          fill="#8ec5f0"
+      <Frame x={176} y={150} />
+      {/* The counter under the purifier. */}
+      <rect x="540" y="352" width="246" height="12" rx="3" fill={tone.wood} />
+      <rect x="548" y="364" width="230" height="82" rx="4" fill={tone.white} />
+      <path d="M663 364v82" fill="none" />
+      <path d="M652 384v22M674 384v22" fill="none" strokeWidth="4" />
+      <path d="M554 446v4M772 446v4" fill="none" strokeWidth="4" />
+      <g transform="translate(0 -18)">
+        {/* The old filter comes up out of the top while the lid is off. */}
+        <g style={{ transform: "translateY(calc(var(--part) * -48px))" }}>
+          <rect x="618" y="178" width="40" height="48" rx="6" fill={tone.sky} />
+          <path
+            d="M622 190h32M622 200h32M622 210h32"
+            fill="none"
+            strokeWidth="1.4"
+          />
+        </g>
+        <rect
+          x="594"
+          y="176"
+          width="88"
+          height="148"
+          rx="14"
+          fill={tone.white}
         />
+        <rect x="608" y="218" width="60" height="62" rx="6" fill={tone.mist} />
+        <path
+          d="M608 250q15-6 30 0t30 0v24a6 6 0 0 1-6 6h-48a6 6 0 0 1-6-6z"
+          fill={tone.sky}
+        />
+        <path d="M638 294q-6 8 0 12 6-4 0-12z" fill={tone.blue} />
+        <circle
+          className="fx-broken story-blink"
+          cx="662"
+          cy="300"
+          r="3.5"
+          fill={tone.coral}
+          stroke="none"
+        />
+        <circle
+          className="fx-fixed"
+          cx="662"
+          cy="300"
+          r="3.5"
+          fill={tone.green}
+          stroke="none"
+        />
+        <g style={{ transform: "translateY(calc(var(--open) * -34px))" }}>
+          <rect
+            x="590"
+            y="170"
+            width="96"
+            height="26"
+            rx="12"
+            fill={tone.blue}
+          />
+        </g>
+        <Badge x={690} y={168} />
+        <path d="M632 324v8h14v4" fill="none" strokeWidth="5" />
       </g>
+      {/* The drops, and the glass filling up. */}
       <g className="fx-fixed">
-        <path
-          className="anim anim-fixed story-flow"
-          d="M546 336v32"
-          stroke="#8fc8f2"
-          strokeWidth="3"
-          strokeDasharray="10 7"
-        />
+        {[0, 1].map((i) => (
+          <path
+            key={i}
+            className="story-drip anim-fixed"
+            style={{ animationDelay: `${-i * 0.5}s` }}
+            d="M646 320q-3 5 0 7 3-2 0-7z"
+            fill={tone.blue}
+            stroke="none"
+          />
+        ))}
       </g>
-      <Badge x={590} y={202} />
+      <path d="M634 352l-3-24h30l-3 24z" fill={tone.white} />
+      <path
+        style={about(646, 350.5, "scaleY(var(--fill))")}
+        d="M635.4 350.5l-2-18.5h25.2l-2 18.5z"
+        fill={tone.sky}
+        stroke="none"
+      />
+      <Plant x={756} y={352} s={0.7} />
     </>
   );
 }
 
-const scenes: Record<StationKind, () => React.ReactNode> = {
+const scenes: Record<StationKind, () => ReactNode> = {
   home: Home,
   washer: Washer,
   fridge: Fridge,
@@ -874,35 +859,33 @@ const scenes: Record<StationKind, () => React.ReactNode> = {
   purifier: Purifier,
 };
 
-export function RepairScene({
-  kinds,
-  active,
+export function RoomScene({
+  kind,
+  flipped = false,
 }: {
-  kinds: readonly StationKind[];
-  active: number;
+  kind: StationKind;
+  /** Mirrored, so the crew comes in from the right-hand screen edge. */
+  flipped?: boolean;
 }) {
+  const Scene = scenes[kind];
   return (
     <svg
-      className="story-scene"
-      viewBox={`0 0 ${STATION_WIDTH} 500`}
+      className={`story-scene${flipped ? " is-flipped" : ""}`}
+      viewBox={`0 0 ${SCENE_WIDTH} ${SCENE_HEIGHT}`}
       focusable="false"
     >
-      <g className="story-world">
-        {kinds.map((kind, i) => {
-          const Scene = scenes[kind];
-          const state =
-            i < active ? "is-done" : i === active ? "is-current" : "is-ahead";
-          return (
-            <g key={kind} transform={`translate(${i * STATION_WIDTH} 0)`}>
-              <g className={`station station-${kind} ${state}`}>
-                <Room kind={kind} />
-                <Scene />
-              </g>
-            </g>
-          );
-        })}
-      </g>
-      <Crew />
+      {/* The floor runs on past the scene to the screen edge the crew
+          comes from: the left, or the right at the front door. */}
+      <path
+        d={
+          kind === "home"
+            ? `M20 ${FLOOR}H${SCENE_WIDTH + 3000}`
+            : `M-3000 ${FLOOR}H${SCENE_WIDTH - 20}`
+        }
+        fill="none"
+      />
+      <Scene />
+      <Crew kind={kind} />
     </svg>
   );
 }

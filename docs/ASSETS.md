@@ -17,7 +17,7 @@ Generated using the built-in **imagegen** tool. The image is illustrative home a
 - Optimised production asset: `public/images/home-appliances.webp` (1600 × 1067, approximately 196 KB)
 - Original tool output retained at `/home/alju/.codex/generated_images/01a08a45-827f-7141-a785-d15c182f4d62/exec-e2218127-51d8-4c9a-9312-478530d5ab0b.png`
 - The production WebP was encoded from the original using Sharp. No generative edits were made after generation.
-- Appliance illustrations are original inline SVG/code. The homepage story's technicians, rooms and appliances are original inline SVG drawn for this site (`src/components/repair-crew.tsx` and `src/components/repair-scene.tsx`). The supplied brand logo replaces the initial temporary wordmark. Interface icons are from Lucide. Typography is self-hosted Manrope through `@fontsource-variable/manrope`.
+- Appliance illustrations are original inline SVG/code. The homepage story's line-art technicians, rooms and appliances are original inline SVG drawn for this site (`src/components/repair-crew.tsx` and `src/components/repair-scene.tsx`). The supplied brand logo replaces the initial temporary wordmark. Interface icons are from Lucide. Typography is self-hosted Manrope through `@fontsource-variable/manrope`.
 
 Exact image prompt:
 
