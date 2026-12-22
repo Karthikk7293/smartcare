@@ -859,6 +859,22 @@ const scenes: Record<StationKind, () => ReactNode> = {
   purifier: Purifier,
 };
 
+/**
+ * Where each scene's drawing starts, in scene units from the top, over every
+ * move its crew makes and with room for the loops that float upwards. On
+ * phones the scene sits below its text, and the empty sky above this line is
+ * trimmed off (see the stacked layout in globals.css).
+ */
+export const sceneTop: Record<StationKind, number> = {
+  home: 88,
+  washer: 136,
+  fridge: 116,
+  ac: 58,
+  tv: 152,
+  oven: 136,
+  purifier: 98,
+};
+
 export function RoomScene({
   kind,
   flipped = false,

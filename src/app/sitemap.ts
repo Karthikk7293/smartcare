@@ -7,6 +7,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "",
     "/services",
     "/service-areas",
+    "/how-we-work",
     "/about",
     "/our-work",
     "/contact",

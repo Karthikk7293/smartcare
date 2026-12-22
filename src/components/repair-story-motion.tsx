@@ -58,11 +58,16 @@ export function RepairStoryMotion({ children }: { children: ReactNode }) {
       // Read every box before writing any style, so layout runs once.
       const inset = Math.max(header?.getBoundingClientRect().bottom ?? 0, 0);
       const boxes = rooms.map((r) => r.art.getBoundingClientRect());
+      // On phones the empty sky above a drawing is trimmed by a negative
+      // margin; leave it out so progress follows the drawing itself.
+      const trims = rooms.map(
+        (r) => Math.max(-parseFloat(getComputedStyle(r.art).marginTop), 0) || 0,
+      );
       let settling = false;
       rooms.forEach((r, i) => {
         const box = boxes[i];
-        const visible =
-          box.bottom > -viewport * 0.25 && box.top < viewport * 1.25;
+        const top = box.top + trims[i];
+        const visible = box.bottom > -viewport * 0.25 && top < viewport * 1.25;
         if (visible !== r.visible) {
           r.visible = visible;
           r.room.toggleAttribute("data-visible", visible);
@@ -71,7 +76,12 @@ export function RepairStoryMotion({ children }: { children: ReactNode }) {
           r.shown = undefined;
           return;
         }
-        const target = roomProgress(box.top, box.height, viewport, inset);
+        const target = roomProgress(
+          top,
+          box.height - trims[i],
+          viewport,
+          inset,
+        );
         // Ease towards the scroll position so wheel steps play as motion.
         r.shown =
           r.shown === undefined || motion.matches

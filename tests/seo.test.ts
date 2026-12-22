@@ -117,7 +117,7 @@ test("launch sitemap, robots and schema agree on canonical URLs and confirmed co
     (entry: { url: string }) => entry.url,
   );
   assert.equal(new Set(urls).size, urls.length);
-  assert.equal(urls.length, 16);
+  assert.equal(urls.length, 17);
   assert.ok(urls.includes("https://smartcare-seo-check.in/service-areas"));
   assert.ok(
     urls.every(

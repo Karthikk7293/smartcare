@@ -59,7 +59,7 @@ test("booking chooses the service, handles keyboard close and reports preview av
   ).toBeFocused();
 });
 test("FAQ expands and guides navigate", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/how-we-work");
   const question = page
     .locator("summary")
     .filter({ hasText: "Will I know the cost" });
@@ -169,6 +169,7 @@ test("all content routes load and mobile menu works", async ({
   for (const path of [
     "/services",
     "/service-areas",
+    "/how-we-work",
     "/about",
     "/contact",
     "/guides",

@@ -15,7 +15,7 @@
 }
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 145px;
+  scroll-padding-top: 114px;
 }
 body {
   margin: 0;
@@ -232,7 +232,7 @@ summary:focus-visible {
   border-bottom: 1px solid #dde5ef80;
 }
 .header-inner {
-  height: 126px;
+  height: 96px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -250,7 +250,7 @@ summary:focus-visible {
 .brand-logo-window {
   position: relative;
   display: block;
-  width: 142px;
+  width: 106px;
   aspect-ratio: 940 / 740;
   overflow: hidden;
   flex-shrink: 0;
@@ -398,7 +398,7 @@ summary:focus-visible {
    drawn in line art, and the scene plays as the panel passes. The poses come
    from src/lib/story-motion.ts. */
 .story {
-  --story-header: 126px;
+  --story-header: 96px;
   --panel-radius: 56px;
   position: relative;
   isolation: isolate;
@@ -463,6 +463,7 @@ summary:focus-visible {
 .story-scene {
   --fx: var(--fixed, 0);
   display: block;
+  pointer-events: none;
   width: 100%;
   height: auto;
   overflow: visible;
@@ -633,6 +634,11 @@ summary:focus-visible {
 .story-help {
   margin-top: 0;
   padding: 30px 0 28px;
+}
+.story-help > a.text-link {
+  margin-left: 8px;
+  padding-left: 16px;
+  border-left: 1px solid var(--line);
 }
 
 /* Text on the deep blue panels. */
@@ -936,7 +942,7 @@ summary:focus-visible {
 }
 @media (max-width: 900px) {
   .story {
-    --story-header: 116px;
+    --story-header: 90px;
     --panel-radius: 44px;
   }
   .story-issues {
@@ -946,7 +952,7 @@ summary:focus-visible {
 /* Stacked: each chapter's text, then its scene below. */
 @media (max-width: 760px) {
   .story {
-    --story-header: 104px;
+    --story-header: 78px;
     --panel-radius: 32px;
   }
   .panel-inner,
@@ -955,20 +961,30 @@ summary:focus-visible {
     grid-template-areas:
       "copy"
       "scene";
-    row-gap: 26px;
+    row-gap: 14px;
     min-height: 0;
-    padding-top: calc(var(--panel-radius) + 18px);
-    padding-bottom: calc(var(--panel-radius) + 18px);
+    padding-top: calc(var(--panel-radius) + 6px);
+    padding-bottom: calc(var(--panel-radius) + 6px);
   }
   .panel:first-child .panel-inner {
     min-height: 0;
-    padding-top: 26px;
+    padding-top: 24px;
+  }
+  /* Trim the empty sky above each drawing (sceneTop in repair-scene.tsx).
+     A percentage margin is a share of the column's width, and the scene is
+     the column's width at the door, 120% of it in the rooms. */
+  .story-scene {
+    margin-top: calc(var(--scene-top, 0) * -0.125%);
+  }
+  .story-specks {
+    display: none;
   }
   .panel-copy {
     max-width: none;
   }
   .panel:not([data-room="home"]) .story-scene {
     width: 120%;
+    margin-top: calc(var(--scene-top, 0) * -0.15%);
   }
   .panel-scene-left .story-scene {
     margin-left: -20%;
@@ -986,10 +1002,24 @@ summary:focus-visible {
       );
   }
   .story-status {
+    margin-bottom: 14px;
     font-size: 9px;
   }
   .panel-description {
     font-size: 12px;
+  }
+  .story-issues {
+    margin: 16px 0 20px;
+  }
+  .story-cue {
+    margin-top: 22px;
+  }
+  .story-help > a.text-link {
+    flex-basis: 100%;
+    justify-content: center;
+    margin-left: 0;
+    padding-left: 0;
+    border-left: 0;
   }
 }
 .care-strip {
@@ -2547,7 +2577,7 @@ summary:focus-visible {
 }
 @media (max-width: 900px) {
   .brand-logo-window {
-    width: 130px;
+    width: 100px;
   }
   .desktop-nav {
     gap: 16px;
@@ -2562,7 +2592,7 @@ summary:focus-visible {
   }
   .header-inner {
     gap: 15px;
-    height: 116px;
+    height: 90px;
   }
   .hero-copy h1 {
     font-size: 46px;
@@ -2756,10 +2786,10 @@ summary:focus-visible {
 }
 @media (max-width: 760px) {
   html {
-    scroll-padding-top: 122px;
+    scroll-padding-top: 96px;
   }
   .brand-logo-window {
-    width: 116px;
+    width: 90px;
   }
   .container {
     width: calc(100% - 40px);
@@ -2777,7 +2807,7 @@ summary:focus-visible {
     width: 11px;
   }
   .header-inner {
-    height: 104px;
+    height: 78px;
   }
   .desktop-nav {
     display: none;

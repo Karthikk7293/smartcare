@@ -23,7 +23,7 @@ npm start
 ## Included
 
 - Responsive homepage, mobile navigation, accessible booking dialog and keyboard focus handling.
-- A scroll-driven homepage story: one panel per service, overlapping as they scroll, with each service's details beside a line-art scene. As a panel passes, two technicians walk in from the screen edge and repair that appliance: kneeling at the washer, climbing a ladder to the AC, testing the microwave, swapping the purifier filter, then celebrating. On phones each scene sits below its text. Visitors who prefer reduced motion see each repair already finished.
+- A scroll-driven homepage story: one panel per service, overlapping as they scroll, with each service's details beside a line-art scene. As a panel passes, two technicians walk in from the screen edge and repair that appliance: kneeling at the washer, climbing a ladder to the AC, testing the microwave, swapping the purifier filter, then celebrating. On phones each scene sits below its text. Visitors who prefer reduced motion see each repair already finished. The homepage is only this story; how Smart Care works (our promises, the three steps, service area, Instagram, care guides and FAQ) is on `/how-we-work`.
 - Six individual appliance service pages with unique content and service metadata.
 - About, contact, Instagram work gallery, appliance care guides, privacy and service information pages.
 - Validated booking endpoint with consent, honeypot, body-size limit, origin validation, request throttling, delivery timeout and idempotency key.
@@ -121,6 +121,7 @@ Integration tests mock network calls. They cover successful webhook acknowledgem
 | File                                     | Purpose                                       |
 | ---------------------------------------- | --------------------------------------------- |
 | `src/app/page.tsx`                       | Homepage                                      |
+| `src/app/how-we-work/page.tsx`           | How we work: promises, steps, area and FAQ    |
 | `src/components/repair-story.tsx`        | Homepage story panels: text beside each scene |
 | `src/components/repair-scene.tsx`        | Story rooms, appliances and repair effects    |
 | `src/components/repair-crew.tsx`         | The two line-art technicians and their tools  |

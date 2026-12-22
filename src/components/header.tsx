@@ -7,6 +7,7 @@ import { Icon } from "./icons";
 import { BookButton } from "./booking-provider";
 const links = [
   { href: "/services", label: "Our services" },
+  { href: "/how-we-work", label: "How we work" },
   { href: "/about", label: "Why Smart Care" },
   { href: "/our-work", label: "Our work" },
   { href: "/contact", label: "Contact" },

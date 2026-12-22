@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { BookButton } from "./booking-provider";
 import { Icon } from "./icons";
-import { RoomScene } from "./repair-scene";
+import { RoomScene, sceneTop } from "./repair-scene";
 import { RepairStoryMotion } from "./repair-story-motion";
 import { services } from "@/lib/content";
 import { serviceContent } from "@/lib/service-content";
@@ -61,7 +61,9 @@ function Panel({
           data-room-scene
           data-outer={outer}
           aria-hidden="true"
-          style={initial.vars as CSSProperties}
+          style={
+            { ...initial.vars, "--scene-top": sceneTop[kind] } as CSSProperties
+          }
         >
           <RoomScene kind={kind} flipped={flipped} />
         </div>
@@ -189,6 +191,9 @@ export function RepairStory() {
           <BookButton className="text-link">
             Let’s figure it out <Icon name="arrow" size={17} />
           </BookButton>
+          <Link href="/how-we-work" className="text-link">
+            See how we work <Icon name="arrow" size={17} />
+          </Link>
         </div>
       </div>
     </RepairStoryMotion>
