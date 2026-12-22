@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-test("home has real navigation, loaded artwork and no horizontal overflow", async ({
+test("home tells the repair story as you scroll, with real navigation and no horizontal overflow", async ({
   page,
 }) => {
   const errors: string[] = [];
@@ -11,20 +11,21 @@ test("home has real navigation, loaded artwork and no horizontal overflow", asyn
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
     "Smart service.",
   );
-  await expect(page.locator(".hero-image img")).toBeVisible();
-  expect(
-    await page
-      .locator(".hero-image img")
-      .evaluate(
-        (img: HTMLImageElement) => img.complete && img.naturalWidth > 0,
-      ),
-  ).toBe(true);
+  const stage = page.locator(".story-stage");
+  await expect(page.locator(".story-scene")).toBeVisible();
+  await expect(stage).toHaveAttribute("data-status", "ready");
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= window.innerWidth,
     ),
   ).toBe(true);
-  await page.locator(".service-card").first().click();
+  const washer = page.locator("[data-story-chapter]").nth(1);
+  await washer.evaluate((chapter) =>
+    chapter.scrollIntoView({ block: "center" }),
+  );
+  await expect(washer).toHaveAttribute("data-active", "");
+  await expect(stage).not.toHaveAttribute("data-status", "ready");
+  await washer.getByRole("link", { name: "Washing machine repair" }).click();
   await expect(page).toHaveURL(/washing-machine-repair/);
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
     "Washing machine repair",

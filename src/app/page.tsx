@@ -1,14 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
-import { BookButton } from "@/components/booking-provider";
 import {
   CareCTA,
   CareGuides,
   FaqSection,
   HowItWorks,
-  ServiceGrid,
   ServiceAreaSection,
 } from "@/components/sections";
+import { RepairStory } from "@/components/repair-story";
 import { Icon } from "@/components/icons";
 import { InstagramFeed } from "@/components/instagram-feed";
 import { getInstagramFeed } from "@/lib/instagram";
@@ -26,92 +25,7 @@ export default async function Home() {
   const feed = await getInstagramFeed();
   return (
     <>
-      <section className="hero">
-        <div className="container hero-grid">
-          <div className="hero-copy">
-            <p className="eyebrow">
-              <span className="eyebrow-line" /> HOME APPLIANCE REPAIR & SERVICE
-            </p>
-            <h1>
-              Smart service.
-              <br />
-              Better care.
-              <br />
-              <span className="highlight-word">
-                Right at home.
-                <svg
-                  viewBox="0 0 390 16"
-                  preserveAspectRatio="none"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M3 11Q180-3 387 8M40 15Q210 4 365 12"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="4"
-                    strokeLinecap="round"
-                  />
-                </svg>
-              </span>
-            </h1>
-            <p className="hero-description">
-              Home appliance repair and service in {locationLabel}. From a
-              washing machine that won’t spin to an AC that won’t cool, we help
-              get your everyday back on track.
-            </p>
-            <div className="hero-actions">
-              <BookButton>
-                Book a service <Icon name="diagonal" size={20} />
-              </BookButton>
-              <Link href="/services" className="hero-secondary">
-                Explore our services <Icon name="arrow" size={17} />
-              </Link>
-            </div>
-            <div className="hero-reassurance">
-              <span className="reassurance-icon">
-                <Icon name="shield" size={20} />
-              </span>
-              <p>
-                Your appliances. In caring hands.
-                <small>Clear estimates. Careful repairs. No surprises.</small>
-              </p>
-            </div>
-          </div>
-          <div className="hero-visual">
-            <div className="hero-image">
-              <Image
-                src="/images/home-appliances.webp"
-                alt="A sunlit home with a washing machine, refrigerator and air conditioner"
-                fill
-                priority
-                sizes="(max-width: 760px) 100vw, 52vw"
-              />
-            </div>
-            <div className="hero-circle" aria-hidden="true">
-              <Icon name="wrench" size={26} />
-              <span>
-                YOUR HOME.
-                <br />
-                OUR CARE.
-              </span>
-            </div>
-            <div className="hero-image-note">
-              <span>
-                <Icon name="home" size={24} />
-              </span>
-              <div>
-                Back to your happy place.
-                <small>We take care of the little things.</small>
-              </div>
-              <Icon name="check" size={19} />
-            </div>
-            <div className="hero-caption">
-              <span className="status-dot" /> MAKING EVERYDAY WORK BETTER{" "}
-              <span>01 / HOME, SWEET HOME</span>
-            </div>
-          </div>
-        </div>
-      </section>
+      <RepairStory />
       <div className="care-strip">
         <div className="container">
           {[
@@ -146,28 +60,6 @@ export default async function Home() {
           ))}
         </div>
       </div>
-      <section className="section services-section" id="services">
-        <div className="container">
-          <div className="section-heading heading-row">
-            <div>
-              <p className="eyebrow">ONE HOME. SO MANY WAYS TO CARE.</p>
-              <h2>Appliance repair, with a little more care.</h2>
-              <p>From the first load of laundry to the last cup of the day.</p>
-            </div>
-            <Link className="text-link" href="/services">
-              Explore all services <Icon name="diagonal" size={18} />
-            </Link>
-          </div>
-          <ServiceGrid />
-          <div className="service-help">
-            <Icon name="chat" size={18} />
-            <p>Not sure what’s wrong? That’s what we’re here for.</p>
-            <BookButton className="text-link">
-              Let’s figure it out <Icon name="arrow" size={17} />
-            </BookButton>
-          </div>
-        </div>
-      </section>
       <section className="why-section" id="why-smart-care">
         <div className="container why-grid">
           <div className="why-visual">
